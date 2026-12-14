@@ -1,4 +1,4 @@
-// README の図（3 枚）。node docs/design/work/build.mjs bit で書き出す。
+// README と docs/ の図（9 枚）。node docs/design/work/build.mjs bit で書き出す。
 // 図に書く値と例は examples/bits.mjs を実行して作り、言い切る文は assert で確かめる
 import assert from 'node:assert/strict';
 import * as bit from '../../../examples/bits.mjs';
@@ -414,6 +414,127 @@ ${colm('原典と適用範囲', box('sources/arith.md', '定数除算の定理�
   });
 }
 
+// ---- 8. 02–05 乗除算と画素 ----
+function arithFig() {
+  const F = FAMILY[0], cut = { bg: '#f7dfdc', fg: '#a52f25' };
+  // 02: 素朴に n + h を作ると 9 ビット目が要る
+  const n2 = 255n, h = (n2 * 37n) >> 8n, half = (n2 - h) >> 1n, q2 = bit.div7(n2);
+  assert.deepEqual([h, half, h + half, q2], [36n, 109n, 145n, 36n]);
+  assert.equal(((n2 + h) & 255n) >> 3n, 4n);
+  for (let n = 0n; n < 256n; n++) { const hh = (n * 37n) >> 8n; assert.ok(hh <= n && hh + ((n - hh) >> 1n) < 256n); }
+  const o9 = { lw: 120 };
+  const c02 = caseCard(F, '02', '7 で割る、和をあふれさせない', 'div7', [
+    bits('n = 255', n2, 9, () => null, '', o9),
+    bits('h = 37n >> 8', h, 9, ones(TINT.blue), `= ${h}`, o9),
+    bits('(n − h) >> 1', half, 9, () => null, `= ${half}`, o9),
+    bits('h + …', h + half, 9, () => null, `= ${h + half}`, o9),
+    bits('>> 2 = 商', q2, 9, ones(TINT.blue), `= ${q2}`, o9),
+    bits('素朴な n + h', n2 + h, 9, (i, one) => i === 8 ? cut : null, '切ると 4', o9),
+  ].join('') + say('h ≤ n なので、差を半分にしてから足せば 8 ビットに収まる（全 256 入力で確認）。n + h を先に作ると 9 ビット目が切れて 4 になる。'));
+  // 03: L は n/7 の小数部分。7 倍した整数部が余り
+  const M = ((1n << 64n) + 6n) / 7n, two64 = 2 ** 64;
+  const marks = [[7n, 'n = 7'], [100n, 'n = 100'], [6n, 'n = 6']].map(([n, lab]) => {
+    const L = (M * n) & ((1n << 64n) - 1n), r = (L * 7n) >> 64n;
+    assert.equal(r, bit.mod7(n)); assert.equal(r, n % 7n);
+    return { lab, f: Number(L) / two64, r };
+  });
+  assert.equal((((1n << 64n) - 1n) * 7n).toString(2).length, 67);
+  const X0 = 16, SW = 60;
+  let bar = '';
+  for (let k = 0; k < 7; k++) bar += `<rect x="${X0 + k * SW}" y="44" width="${SW}" height="30" fill="${k % 2 ? '#eef3fa' : '#dbe5f3'}" stroke="#ffffff" stroke-width="2"></rect><text x="${X0 + k * SW + SW / 2}" y="64" text-anchor="middle" style="font-family: ${MONO}; font-size: 14px; font-weight: 600; fill: ${F.color}">${k}</text>`;
+  marks.forEach(({ lab, f, r }, j) => {
+    const x = X0 + f * 7 * SW, y = 38;
+    bar += `<path d="M ${x} ${y} L ${x - 5} ${y - 9} L ${x + 5} ${y - 9} Z" fill="${INK}"></path><text x="${x}" y="${y - 14 - (j % 2) * 0}" text-anchor="${f < 0.1 ? 'start' : 'middle'}" style="font-family: ${MONO}; font-size: 12px; fill: ${INK}">${lab} → ${r}</text>`;
+  });
+  bar += `<text x="${X0}" y="92" style="font-family: ${MONO}; font-size: 12px; fill: ${SUB}">0</text><text x="${X0 + 7 * SW}" y="92" text-anchor="end" style="font-family: ${MONO}; font-size: 12px; fill: ${SUB}">2^64</text>`;
+  const c03 = caseCard(F, '03', '7 の余りを、割らずに直接得る', 'mod7',
+    `<div style="margin-bottom: 6px">${mono('M = ⌈2^64 / 7⌉', 14, INK, 600)}<br>${mono('L = M × n の下位 64 ビット', 14, INK, 600)}<br>${mono('余り = 7L >> 64', 14, INK, 600)}</div>` +
+    `<svg role="img" aria-label="0 から 2 の 64 乗までを 7 等分した帯。L は n を 7 で割った小数部分にあたり、L が落ちる区間の番号が余りになる。n = 7 は 0、n = 100 は 2、n = 6 は 6" width="444" height="100" viewBox="0 0 444 100" style="display: block">${bar}</svg>` +
+    say('L は n ÷ 7 の小数部分を 64 ビットで持つ。7 倍して上位を読むと、L が落ちる区間の番号＝余り。2 回目の積は 67 ビット要る。'));
+  // 04
+  const n4 = 52n, p4 = bit.times5(n4);
+  assert.deepEqual([n4 << 2n, p4, p4 & 255n, bit.times5(255n).toString(2).length], [208n, 260n, 4n, 11]);
+  const o11 = { cw: 20, lw: 96 };
+  const c04 = caseCard(F, '04', '5 倍はずらして足す', 'times5', [
+    bits('n = 52', n4, 11, ones(TINT.blue), '', o11),
+    bits('n << 2', n4 << 2n, 11, ones(TINT.blue), '= 208', o11),
+    bits('+ n', p4, 11, (i, one) => one ? (i >= 8 ? cut : TINT.blue) : null, `= ${p4}`, o11),
+    bits('8 ビットで切る', p4 & 255n, 11, (i, one) => i >= 8 ? { bg: PANEL, fg: '#b3b8bd' } : one ? cut : null, `= ${p4 & 255n}`, o11),
+  ].join('') + say('255 × 5 = 1275 は 11 ビット。結果の幅を 8 ビットにすると、52 × 5 は 4 になる。'));
+  // 05
+  const [a, b] = [200n, 100n], px = bit.pixels(a, b);
+  assert.deepEqual([px.saturated, px.average, a | b, a ^ b], [255n, 150n, 236n, 172n]);
+  assert.equal(bit.pixels(0n, 1n).average, 1n); // 偶数丸めなら 0
+  for (let x = 0n; x < 256n; x++) for (let y = 0n; y < 256n; y++) assert.equal(bit.pixels(x, y).average, (x + y + 1n) / 2n);
+  const o5 = { lw: 112 };
+  const c05 = caseCard(F, '05', '2 画素の飽和と平均', 'pixels', [
+    bits('a = 200', a, 9, () => null, '', o5),
+    bits('b = 100', b, 9, () => null, '', o5),
+    bits('a + b', a + b, 9, (i, one) => i === 8 ? cut : null, '> 255 → 255', o5),
+    bits('a OR b', a | b, 9, ones(TINT.blue), `= ${a | b}`, o5),
+    bits('(a XOR b) >> 1', (a ^ b) >> 1n, 9, () => null, `= ${(a ^ b) >> 1n}`, o5),
+    bits('差 = 平均', px.average, 9, ones(TINT.blue), `= ${px.average}`, o5),
+  ].join('') + say('和を作らないので 9 ビット目が要らない。中点は上に丸める（0 と 1 の平均は 1。偶数丸めなら 0）。全 65,536 組で ⌈(a + b) / 2⌉ と一致。'));
+  return page({
+    title: '整数の乗除算と画素の丸め　02–05',
+    sub: '割り算・掛け算を、掛け算 1 回・シフト・足し算に置き換える。赤は幅からあふれて消えるビット。値は examples/bits.mjs を呼んだ結果',
+    body: two([c02, c04], [c03, c05]),
+    foot: `01（4 ビットを 5 で割る）は図 1。乗数の導出、通常の実装との比較、参照したコンパイラとライブラリは docs/cases/arithmetic.md にある。命令ごとの処理速度は測っていない。`,
+  });
+}
+
+// ---- 9. 確かめ方 ----
+function checksFig() {
+  // tests/bits.test.mjs の samples と同じ列の件数
+  const samples = width => {
+    const limit = 1n << width; let k = 0;
+    for (let x = 1n; x <= limit; x *= 2n) for (const pivot of [x, x - x % 7n]) for (const n of [pivot - 1n, pivot, pivot + 1n]) if (n >= 0n && n < limit) k++;
+    return k + 4096;
+  };
+  const s32 = samples(32n), s64 = samples(64n);
+  const fmt = n => n.toLocaleString('en-US');
+  const ALL = { bg: '#d9efe3', fg: '#2f7d5a', t: '全数' }, SOME = { bg: '#f6e2cf', fg: '#8a4b14', t: '標本' };
+  const ROWS = [
+    ['01', 'u4', 16, ALL, '整数の除算。乗数の幅 0〜6 も全数'],
+    ['02', 'u8', 256, ALL, '整数の除算'],
+    ['03', 'u16', 65536, ALL, '% 演算子'],
+    ['03', 'u32', s32, SOME, '端・2 の累乗・7 の倍数の前後＋乱数 4,096'],
+    ['04–05', 'u8 × u8', 65536, ALL, '和・切り上げ平均'],
+    ['06–09', 'u8', 256, ALL, '二進の文字列を走査、総当たり'],
+    ['10', 'u16 × u8', 16777216, ALL, '2 バイトの比較'],
+    ['11–13', 'u8、4 × 4 ビット', 512, ALL, '反射表、文字列の反転、座標'],
+    ['14', 'u8 × マスク u8', 65536, ALL, '文字列で抜き出す'],
+    ['15', 'u8 × 位置 0〜8', 2304, ALL, '1 の位置の一覧'],
+    ['16', 'u64', s64, SOME, '端・2 の累乗・7 の倍数の前後＋乱数 4,096'],
+    ['17–18', 'u8 × u8', 131072, ALL, '整数の和（キャリー 0・1）、XOR で足す積'],
+    ['18', 'u8', 256, ALL, '直列の 3 段レジスタ'],
+    ['入力検査', '23 関数', 67, ALL, '幅の外・負・BigInt 以外が RangeError'],
+  ];
+  const tag = k => `<span style="display: inline-block; width: 40px; text-align: center; padding: 1px 0; border-radius: 4px; background: ${k.bg}; color: ${k.fg}; font-size: 12px; font-weight: 700">${k.t}</span>`;
+  const cell = (s, extra = '') => `<div style="padding: 6px 0; border-top: 1px solid ${RULE}; ${extra}">${s}</div>`;
+  const table = `<div style="display: grid; grid-template-columns: 80px 190px 120px 52px 1fr; column-gap: 14px; align-items: center">
+${['例', '入力', '件数', '', '照合の相手'].map(s => `<div style="padding-bottom: 4px">${text(s, 13, SUB)}</div>`).join('')}
+${ROWS.map(([no, w, n, k, vs]) => cell(mono(no, 14, INK, 700)) + cell(mono(w, 13, INK)) + cell(mono(fmt(n), 14, INK), 'text-align: right') + cell(tag(k)) + cell(text(vs, 13))).join('\n')}
+</div>`;
+  const box = (path, what, accent = INK, w = 300) => `<div style="box-sizing: border-box; width: ${w}px; padding: 10px 14px; border-radius: 10px; border: 1px solid ${RULE}; border-left: 4px solid ${accent}; background: #ffffff">${mono(path, 13, accent, 700)}<div style="margin-top: 3px; font-size: 13px; line-height: 19px; color: ${INK}">${what}</div></div>`;
+  const ar = `<div style="align-self: center; font-size: 22px; color: ${SUB}">→</div>`;
+  const J = FAMILY[0].color, C = FAMILY[3].color, G = FAMILY[1].color;
+  const stage = (head, ...xs) => col(10, text(head, 13, SUB), ...xs);
+  const flow = `<div style="display: flex; gap: 16px; align-items: flex-start">
+${stage('実装', box('examples/bits.mjs', 'JavaScript、BigInt。23 関数', J, 290), box('csharp/BitRadix.cs', 'C# 5、BigInteger。名前は先頭を大文字', C, 290))}
+${ar}
+${stage('照合（同じ表を両方で）', box('npm test', 'tests/bits.test.mjs（node --test）', J, 290), box('Test-BitRadix.ps1・dotnet run', 'tests/BitRadixTests.cs（PowerShell 5.1・.NET 8 以降）', C, 290))}
+${ar}
+${stage('書き出し', box('build.mjs bit', '図を PNG とキャンバスへ。図の文は assert で確かめる', G, 290), box('pdf.mjs', 'README と docs/ を PDF へ（pandoc・Chrome）', G, 290))}
+</div>`;
+  return page({
+    title: '確かめ方　全数で照合し、広い幅は標本で',
+    sub: '短い幅はすべての入力を、素朴な計算（走査・総当たり・直列レジスタ）と突き合わせる。JavaScript と C# は同じ表を使う',
+    body: col(28, flow, card(table)),
+    foot: `件数は 1 回の実行で呼ぶ入力の組の数（標本は tests/bits.test.mjs の samples と同じ列）。テストが確かめるのは論理の値だけで、実機の回路の動作と処理速度は確かめていない。`,
+  });
+}
+
 export const figures = {
   BitDivide: { title: '4 ビットを 5 で割る', png: 'divide.png', get html() { return divideFig(); } },
   BitMap: { title: 'ビット演算の 6 系統 18 例', png: 'map.png', get html() { return mapFig(); } },
@@ -421,5 +542,7 @@ export const figures = {
   BitMasks: { title: '集合とワード内の並列演算 06–10', png: 'masks.png', get html() { return masksFig(); } },
   BitLayout: { title: '符号・桁配置・索引と盤面 11–16', png: 'layout.png', get html() { return layoutFig(); } },
   BitCircuits: { title: '整数の桁上げと GF(2) の積 17–18', png: 'circuits.png', get html() { return circuitsFig(); } },
+  BitArith: { title: '整数の乗除算と画素の丸め 02–05', png: 'arith.png', get html() { return arithFig(); } },
+  BitChecks: { title: '確かめ方 全数照合と標本', png: 'checks.png', get html() { return checksFig(); } },
   BitDocs: { title: 'この調査の文書の読み方', png: 'docs.png', get html() { return docsFig(); } },
 };
