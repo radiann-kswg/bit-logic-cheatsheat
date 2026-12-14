@@ -34,7 +34,7 @@ next = r OR (((r XOR x) >> 2) / c)
 
 c は2の累乗。x=0 は除算前に、r≥256 は切り詰める前に除き、次がないことを `null` で返す。たとえば 11100000₂ に次はない。増分ごとに popcount を調べる必要がなくなるが、変数シフトや除算の費用が残る。
 
-[Anderson, Compute the lexicographically next bit permutation](https://graphics.stanford.edu/~seander/bithacks.html#NextBitPermutation) の除算を使う代案を参照。ここでは繰り上げ前後の XOR から下位の列を再構成した。この式を使う製品は未確認。探索語は `snoob next bit permutation implementation`。
+[Anderson, Compute the lexicographically next bit permutation](https://graphics.stanford.edu/~seander/bithacks.html#NextBitPermutation) の除算を使う代案を参照。ここでは繰り上げ前後の XOR から下位の列を再構成した。同じ形の式は Warren『Hacker's Delight』第2版 §2-1 の snoob として知られるが、書籍の本文はこの調査では確認していない。この式を使う製品は未確認。探索語は `snoob next bit permutation implementation`。
 
 <a id="case-09"></a>
 

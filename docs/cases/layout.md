@@ -30,7 +30,7 @@
 
 1バイトを逆順のビット配置に変換する。各段で `((x & m) << d) OR ((x >> d) & m)` とし、(d,m) を (1,0x55)、(2,0x33)、(4,0x0F) とする。0x16（00010110₂）は 0x68 になる。
 
-8回の逐次取り出しを3段の交換にまとめる。先頭の0を詰めてから反転すると結果が変わる。複数バイトの語ではバイト内反転とバイト順反転を分ける。[Anderson, Reverse an N-bit quantity in parallel](https://graphics.stanford.edu/~seander/bithacks.html#ReverseParallel) と [RISC-V の `brev8`・`rev8`](https://docs.riscv.org/reference/isa/v20260120/unpriv/b-st-ext.html) を参照。前者の命令だけでは語全体のバイト順は変わらない。
+8回の逐次取り出しを3段の交換にまとめる。先頭の0を詰めてから反転すると結果が変わる。複数バイトの語ではバイト内反転とバイト順反転を分ける。[Anderson, Reverse an N-bit quantity in parallel](https://graphics.stanford.edu/~seander/bithacks.html#ReverseParallel) と [RISC-V の `brev8`・`rev8`](https://docs.riscv.org/reference/isa/v20260120/unpriv/b-st-ext.html) を参照。`brev8` は各バイトの中だけを反転し、語全体のバイト順は変えない（バイト順は `rev8`）。
 
 <a id="case-14"></a>
 

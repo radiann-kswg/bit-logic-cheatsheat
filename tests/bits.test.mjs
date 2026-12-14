@@ -5,7 +5,7 @@ import * as bit from '../examples/bits.mjs';
 const binary = x => x.toString(2).padStart(8, '0');
 const weight = x => BigInt(binary(x).replaceAll('0', '').length);
 
-test('01–02 上位積と補正の異なる幅を全数検査', () => {
+test('01–02 ÷5 は乗数の幅を変えて全数検査、÷7 は補正つきを全数と反例で照合', () => {
   for (let k = 0n; k <= 6n; k++) {
     const scale = 2n ** k, multiplier = (scale + 4n) / 5n;
     let ok = true;
