@@ -11,8 +11,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const sizes = JSON.parse(readFileSync(join(here, 'out', 'bit', 'sizes.json'), 'utf8'));
 const index = JSON.parse(readFileSync(src, 'utf8'));
 
-// 枠の名前は bit.mjs の title。1 段目に README と文書の地図、2 段目に cases/ の図を並べる
-const ROWS = [['BitDivide', 'BitMap', 'BitRadix', 'BitDocs'], ['BitMasks', 'BitLayout', 'BitCircuits']];
+// 枠の名前は bit.mjs の title。1 段目に README と文書の地図、2 段目に cases/ の図、3 段目に確かめ方を並べる
+const ROWS = [['BitDivide', 'BitMap', 'BitRadix', 'BitDocs'], ['BitArith', 'BitMasks', 'BitLayout', 'BitCircuits'], ['BitChecks']];
 const PAGE = 'bit-logic', W = 1128, GAP_X = 80, ROW_Y = 1200;
 if (!index.pages.some(p => p.id === PAGE)) index.pages.push({ id: PAGE, name: 'bit-logic-cheatsheat' });
 ROWS.forEach((names, r) => names.forEach((n, i) => {
