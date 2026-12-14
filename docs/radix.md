@@ -6,15 +6,15 @@
 
 ## 5基数 × 6系統
 
-見出しのリンクから各行の原典・節・関数・探索語を読める。**実装**は公開コード、**報告**は著者による実験、**案**は論文・特許の設計やシミュレーション、**式**は一般定義の適用、**推定**は実装から導いた上限を示す。「上位読み」は全行で [一般の整数分母に対する定理1・2](sources/arith.md) に基づく本調査の設定。表内の乗算器の資料はその計算に関係する先行例である。
+見出しのリンクから各行の原典・節・関数・探索語を読める。**実装**は公開コード、**報告**は著者による実験、**案**は論文・特許の設計やシミュレーション、**式**は一般定義の適用、**推定**は実装から導いた上限を示す。「上位読み」は全行で [一般の整数分母に対する定理1・2](sources/arith.md) に基づく本調査の設定。表内の乗算器の資料はその計算に関係する先行例である。表のセルは区分と著者名だけを書き、節番号・関数名・細目はリンク先の資料に書いた。
 
 | b・デモ | [整数乗除算](sources/arith.md) | [集合](sources/sets.md) | [ワード内並列](sources/sets.md) | [Gray・Morton](sources/codes.md) | [データ構造](sources/sets.md) | [先読み加算](sources/codes.md) |
 |---|---|---|---|---|---|---|
-| 3 [trit-logic](https://github.com/radiann-kswg/trit-logic/tree/main/cheatsheat) | 案・Zhao §V-A 非負3進乗算 | 式・Girish §2 上限2 | 実装・Jones `bct_to_bin`、2ビット | 式・Bouyuklieva 表1、Dick §2.3、x+3y | 報告・Fischer §4.1、3記号 LOUDS | 案・Jones §5.2、Bocharov §3.2 |
-| 4 [quadit-logic](https://github.com/radiann-kswg/quadit-logic/tree/main/cheatsheat) | 案・Etiemble §III-A、表IIに不整合 | 式・同 §2 上限3 | 実装・BWA `__occ_aux` | 式・同 表2、Dick §2.3、x+4y | 報告・Gottlieb 表2、4記号 rank | 案・Borgström §4.1 機能モデル |
-| 5 [quint-logic](https://github.com/radiann-kswg/quint-logic/tree/main/cheatsheat) | 案・Lablans [0097] 1桁の定数倍 | 式・同 §2 上限4 | 報告・Gottlieb Listing 1、3ビット面 | 式・同 定理2、Dick §2.3、x+5y | 報告・同 表2、5記号 rank | 式・Weinberger 節D、s=4 で伝播 |
-| 6 [sext-logic](https://github.com/radiann-kswg/sext-logic/tree/main/cheatsheat) | 実装・swixknife `__mul__` と `__divmod__` | 式・同 §2 上限5 | 実装・AWFM 表1、AVX2 | 式・同 定理2、Dick §2.3、x+6y | 実装・qwt `QWT256`、6記号4分岐 | 式・同 節D、s=5 で伝播 |
-| 7 [sept-logic](https://github.com/radiann-kswg/sept-logic/tree/main/cheatsheat) | 案・Ho §3.3、冗長な9種の桁 | 式・同 §2 上限6 | 報告・Boothby §4.2、法7のビット面 | 式・同 定理2、Dick §2.3、x+7y | 推定・SeqAn3 `fm_index.hpp`、最大7記号 | 式・同 節D、s=6 で伝播 |
+| 3 [trit-logic](https://github.com/radiann-kswg/trit-logic/tree/main/cheatsheat) | 案・Zhao | 式・Girish | 実装・Jones | 式・Bouyuklieva、Dick | 報告・Fischer | 案・Jones、Bocharov |
+| 4 [quadit-logic](https://github.com/radiann-kswg/quadit-logic/tree/main/cheatsheat) | 案・Etiemble | 式・Girish | 実装・BWA | 式・Bouyuklieva、Dick | 報告・Gottlieb | 案・Borgström |
+| 5 [quint-logic](https://github.com/radiann-kswg/quint-logic/tree/main/cheatsheat) | 案・Lablans | 式・Girish | 報告・Gottlieb | 式・Bouyuklieva、Dick | 報告・Gottlieb | 式・Weinberger |
+| 6 [sext-logic](https://github.com/radiann-kswg/sext-logic/tree/main/cheatsheat) | 実装・swixknife | 式・Girish | 実装・AWFM | 式・Bouyuklieva、Dick | 実装・qwt | 式・Weinberger |
+| 7 [sept-logic](https://github.com/radiann-kswg/sept-logic/tree/main/cheatsheat) | 案・Ho | 式・Girish | 報告・Boothby | 式・Bouyuklieva、Dick | 推定・SeqAn3 | 式・Weinberger |
 
 - 集合は要素別の個数とその総数を扱う。上限を b−1 にした補集合は [Girish・John §2](sources/sets.md)、共通部分と差には同資料に挙げた CPython Counter の実装例もある。専用ハードは未確認。
 - 比較は [Vigna §4](sources/sets.md) を参考に1レーンにガードを1ビット足した独自例。既存のビット面による照合とは格納順が異なる。
@@ -37,7 +37,7 @@
 | 6 | 2 | 35 | 44 | 3 | 5 | 定数倍して上位を読む |
 | 7 | 2 | 48 | 10 | 2 | 4 | 定数倍して上位を読む |
 
-5進の主例は乗算が必要になる ÷3 にした。2進と4進は 2⁶=4³ のため同じ乗数13を使い、落とす桁数だけが変わる。
+quint-logic の主例は乗算が必要になる ÷3 にした。2進と4進は 2⁶=4³ のため同じ乗数13を使い、落とす桁数だけが変わる。
 
 ## 全数照合の記録
 

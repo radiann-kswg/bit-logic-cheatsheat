@@ -14,7 +14,7 @@ README と docs/ の各文書の図です。作図スクリプトで HTML を組
 | 4 | `masks.png` | BitMasks | 06〜10 を 8 ビット（10 は 16 ビット）のマスで。最下位の 1、CLZ と CTZ、同じ個数の次の組合せ（全 56 通り）、区画ごとの popcount、区切り文字の検出 | `README.md`「集合とマスク」、`docs/cases/masks.md` |
 | 5 | `layout.png` | BitLayout | 11〜16。Gray と二進の変化するビット、Morton 順の 4×4 格子、3 段のビット反転、抽出と分配、rank と select、盤面の東ずらし | `README.md`「符号と桁配置」、`docs/cases/layout.md` |
 | 6 | `circuits.png` | BitCircuits | 17〜18。8 ビットの並列プレフィックスの網と 255 + 0 + 1、桁上がりのない積 3 × 3 = 5、CRC3 の剰余 | `README.md`「回路」、`docs/cases/circuits.md` |
-| 7 | `docs.png` | BitDocs | 文書の読み方。README と一覧から cases/、sources/ へたどる流れ、根拠の書き分け、確かめていないこと | `README.md`「出典と確かめた範囲」、`docs/sources/` の 3 文書 |
+| 7 | `docs.png` | BitDocs | 文書の読み方。README と一覧から cases/、sources/ へたどる流れ、根拠の書き分け、確かめていないこと | `README.md`「出典と確かめた範囲」 |
 | 8 | `arith.png` | BitArith | 02〜05 をマスで。div7 で和を 8 ビットに収める手順と素朴な n + h のあふれ、mod7 の区間読み、times5 の幅、pixels の飽和と平均 | `README.md`「整数の乗除算」、`docs/cases/arithmetic.md` 02〜05 |
 | 9 | `checks.png` | BitChecks | 実装・照合・書き出しの流れと、例ごとの入力の幅・照合件数・全数か標本か | `README.md`「テストと図」、`tests/` |
 
