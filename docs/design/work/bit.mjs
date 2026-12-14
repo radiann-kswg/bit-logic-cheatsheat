@@ -2,7 +2,7 @@
 // 図に書く値と例は examples/bits.mjs を実行して作り、言い切る文は assert で確かめる
 import assert from 'node:assert/strict';
 import * as bit from '../../../examples/bits.mjs';
-import { MONO, INK, SUB, PANEL, RULE, serifH, note, small, col, row, card, page } from './lib.mjs';
+import { SANS, MONO, INK, SUB, PANEL, RULE, serifH, note, small, col, row, card, page } from './lib.mjs';
 
 const mono = (s, fs = 15, color = INK, weight = 400) => `<span style="font-family: ${MONO}; font-size: ${fs}px; color: ${color}; font-weight: ${weight}; white-space: nowrap">${s}</span>`;
 const text = (s, fs = 14, color = INK) => `<span style="font-size: ${fs}px; line-height: ${fs + 8}px; color: ${color}">${s}</span>`;
@@ -159,8 +159,267 @@ ${mono(d.b + ' 進', 16, INK, 600)}${text(`${d.w} 桁（0〜${d.N}）`, 14)}${mo
   });
 }
 
+// ---- 4〜6. 各系統の例をビットのマスで見せる ----
+const TINT = {
+  green: { bg: '#d9efe3', fg: '#2f7d5a' }, orange: { bg: '#f6e2cf', fg: '#8a4b14' }, blue: Q[1],
+  purple: { bg: '#f3e0ec', fg: '#8a2470' }, red: { bg: '#f7dfdc', fg: '#a52f25' }, gray: { bg: '#e3e6ea', fg: '#3f464d' },
+};
+const hex = (x, w = 2) => '0x' + x.toString(16).toUpperCase().padStart(w, '0');
+// 1 行のビット列。左が最上位。hl(i) はビット位置 i（最下位 = 0）の色。group 桁ごとにすき間を空ける
+function bits(label, v, w, hl = () => null, right = '', { cw = 22, lw = 104, group = 0 } = {}) {
+  const cells = [...bin(v, w)].map((d, j) => {
+    const i = w - 1 - j, c = hl(i, d === '1');
+    const box = c ? cellBox(d, c.bg, c.fg, cw, 26, 14) : cellBox(d, '#ffffff', SUB, cw, 26, 14, 400);
+    return group && j && j % group === 0 ? `<span style="width: 5px"></span>${box}` : box;
+  });
+  return `<div style="display: grid; grid-template-columns: ${lw}px auto 1fr; column-gap: 10px; align-items: center; min-height: 32px">${mono(label, 13, SUB)}<span style="display: inline-flex; gap: 2px; padding: 2px; border-radius: 6px; background: ${RULE}; justify-self: start">${cells.join('')}</span>${mono(right, 13, INK)}</div>`;
+}
+const ones = c => (i, one) => one ? c : null;
+const caseCard = (f, no, title, fn, body, w = 484) => `<div style="box-sizing: border-box; width: ${w}px; padding: 16px 20px 18px; border-radius: 12px; background: #ffffff; border: 1px solid ${RULE}; border-top: 4px solid ${f.color}">
+<div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px">${mono(no, 15, f.color, 700)}<b style="font-size: 16px">${title}</b>${mono(fn, 13, SUB)}</div>
+${body}</div>`;
+const say = s => `<div style="margin-top: 8px; font-size: 13px; line-height: 20px; color: ${SUB}">${s}</div>`;
+const two = (l, r) => `<div style="display: flex; gap: 32px; align-items: flex-start"><div style="display: flex; flex-direction: column; gap: 32px">${l.join('')}</div><div style="display: flex; flex-direction: column; gap: 32px">${r.join('')}</div></div>`;
+
+function masksFig() {
+  const [S, W] = [FAMILY[1], FAMILY[2]];
+  // 06
+  const x6 = 44n, neg = -x6 & 255n, l = bit.lowest(x6);
+  assert.deepEqual([l.bit, l.rest, neg], [x6 & neg, x6 & (x6 - 1n), 212n]);
+  assert.deepEqual([l.bit, l.rest], [4n, 40n]);
+  assert.deepEqual(bit.lowest(0n), { bit: 0n, rest: 0n });
+  const at2 = (i, one) => i === 2 ? TINT.green : null;
+  const c06 = caseCard(S, '06', '最下位の 1 を取り出し、消す', 'lowest', [
+    bits('x = 44', x6, 8, at2),
+    bits('−x', neg, 8, at2),
+    bits('x & −x', l.bit, 8, ones(TINT.green), `= ${l.bit}`),
+    bits('x − 1', x6 - 1n, 8, at2),
+    bits('x & (x − 1)', l.rest, 8, ones(TINT.gray), `= ${l.rest}`),
+  ].join('') + say('引くと最下位の 1 とその下が反転する（緑の列）。0 を渡すと両方 0。'));
+  // 07
+  const x7 = 40n, z = bit.zeros(x7);
+  let fill = x7; for (const d of [1n, 2n, 4n]) fill |= fill >> d;
+  const tail = ((x7 & -x7) - 1n) & 255n;
+  assert.deepEqual([z.clz, z.ctz, bit.pop(fill), bit.pop(tail)], [2n, 3n, 6n, 3n]);
+  assert.deepEqual(bit.zeros(0n), { clz: 8n, ctz: 8n });
+  const c07 = caseCard(S, '07', '両端の 0 を数える', 'zeros', [
+    bits('x = 40', x7, 8, (i, one) => i > 5 ? TINT.blue : i < 3 ? TINT.orange : null),
+    bits('下を 1 で埋める', fill, 8, ones(TINT.blue), `CLZ = 8 − ${bit.pop(fill)} = ${z.clz}`),
+    bits('最下位の 1 の下', tail, 8, ones(TINT.orange), `CTZ = ${bit.pop(tail)}`),
+  ].join('') + say('青が先頭の 0（CLZ）、橙が末尾の 0（CTZ）。0 ではどちらも 8。'));
+  // 08
+  const seq = []; for (let v = 7n; v !== null; v = bit.next(v)) seq.push(v);
+  assert.equal(seq.length, 56); // 8 個から 3 個を選ぶ組合せの数
+  assert.ok(seq.every(v => bit.pop(v) === 3n) && seq.every((v, i) => !i || v > seq[i - 1]));
+  assert.equal(seq.at(-1), 224n);
+  const c08 = caseCard(S, '08', '同じ個数の次の組合せ', 'next',
+    seq.slice(0, 5).map((v, i) => bits(i ? `next → ${v}` : `x = ${v}`, v, 8, ones(TINT.green))).join('') +
+    `<div style="padding: 2px 0 2px 114px">${mono('⋮', 14, SUB)}</div>` +
+    bits(`${seq.at(-1)}`, seq.at(-1), 8, ones(TINT.green), 'next → null') +
+    say(`7 から始めると、3 個の 1 の並びを小さい順に全 ${seq.length} 通り（₈C₃）たどり、224 で終わる。`));
+  // 09
+  const x9 = 0xb4n, pairs = x9 - ((x9 >> 1n) & 0x55n), halves = (pairs & 0x33n) + ((pairs >> 2n) & 0x33n);
+  assert.deepEqual([pairs, halves, bit.pop(x9)], [0x64n, 0x31n, 4n]);
+  const c09 = caseCard(W, '09', '1 の個数を区画ごとに足す', 'pop', [
+    bits(`x = ${hex(x9)}`, x9, 8, ones(TINT.orange), '', { group: 2 }),
+    bits('2 ビットずつ', pairs, 8, () => TINT.orange, '1, 2, 1, 0', { group: 2 }),
+    bits('4 ビットずつ', halves, 8, () => TINT.orange, '3, 1', { group: 4 }),
+    bits('8 ビット', bit.pop(x9), 8, () => TINT.orange, `= ${bit.pop(x9)}`),
+  ].join('') + say('各区画の小計は 2・4・8 を超えないので、隣の区画にあふれない。'));
+  // 10
+  const w10 = 0x412cn, c10 = 0x2cn, z10 = w10 ^ (c10 * 0x0101n), d10 = (z10 - 0x0101n) & 0xffffn, nz = ~z10 & 0xffffn;
+  assert.deepEqual([z10, d10, nz, d10 & nz & 0x8080n], [0x6d00n, 0x6bffn, 0x92ffn, 0x0080n]);
+  assert.equal(bit.hasByte(w10, c10), true);
+  assert.equal(bit.hasByte(0x4141n, c10), false);
+  const lowByte = i => i < 8 ? TINT.orange : null, o16 = { cw: 15, lw: 92 };
+  const c10c = caseCard(W, '10', '2 バイトのどちらかに区切りがあるか', 'hasByte', [
+    bits('w', w10, 16, () => null, hex(w10, 4), o16),
+    bits('c × 0x0101', c10 * 0x0101n, 16, () => null, hex(c10 * 0x0101n, 4), o16),
+    bits('z = w ⊕ …', z10, 16, lowByte, hex(z10, 4), o16),
+    bits('z − 0x0101', d10, 16, lowByte, hex(d10, 4), o16),
+    bits('& ~z & 0x8080', d10 & nz & 0x8080n, 16, ones(TINT.orange), '≠ 0', o16),
+  ].join('') + say(`一致したバイトは 0 になり、借りで最上位が立つ。0x2C（コンマ）は下位バイトにある。存在の判定だけに使う。`));
+  return page({
+    title: '集合とワード内の並列演算　06–10',
+    sub: '8 ビットを 1 語として、ループを使わずに数える・拾う・探す。値は examples/bits.mjs を呼んだ結果',
+    body: two([c06, c07, c09], [c08, c10c]),
+    foot: `緑は集合とマスク、橙はワード内の並列演算（6 系統の色は図 2 と同じ）。式の導出、0 や最大値での扱い、参照した実装は docs/cases/masks.md にある。命令ごとの処理速度は測っていない。`,
+  });
+}
+
+function layoutFig() {
+  const [C, D] = [FAMILY[3], FAMILY[4]];
+  // 11
+  for (let n = 0n; n < 256n; n++) {
+    assert.equal(bit.ungray(bit.gray(n)), n);
+    assert.equal(bit.pop(bit.gray(n) ^ bit.gray((n + 1n) & 255n)), 1n);
+  }
+  const grow = (n, prev) => {
+    const flip = (a, b) => (i, one) => prev === null ? null : ((a ^ b) >> BigInt(i)) & 1n ? TINT.purple : null;
+    const bb = prev === null ? 0n : n ^ prev, gg = prev === null ? 0n : bit.gray(n) ^ bit.gray(prev);
+    return `<div style="display: grid; grid-template-columns: 34px auto auto 1fr; column-gap: 14px; align-items: center; min-height: 32px">${mono(n, 14, INK, 600)}${bits('', n, 4, flip(n, prev ?? n), '', { lw: 0 })}${bits('', bit.gray(n), 4, flip(bit.gray(n), bit.gray(prev ?? n)), '', { lw: 0 })}${mono(prev === null ? '' : `${bit.pop(bb)} / ${bit.pop(gg)}`, 13, SUB)}</div>`;
+  };
+  const c11 = caseCard(C, '11', '隣の位置を 1 ビットの変化で', 'gray / ungray',
+    `<div style="display: grid; grid-template-columns: 34px 118px 118px 1fr; column-gap: 14px">${['n', '二進', 'Gray', '変化'].map(s => text(s, 12, SUB)).join('')}</div>` +
+    [5n, 6n, 7n, 8n, 9n].map((n, i, a) => grow(n, i ? a[i - 1] : null)).join('') +
+    say('下位 4 ビットだけ描いた。二進では 7 → 8 で 4 ビット変わるが、Gray では全 256 個の隣どうし（255 → 0 も）で 1 ビットだけ。'));
+  // 12
+  const cell = 34, ox = 24, oy = 22, pts = [];
+  let grid = '';
+  for (let y = 0n; y < 4n; y++) for (let x = 0n; x < 4n; x++) {
+    const k = bit.morton(x, y), cx = ox + Number(x) * cell + cell / 2, cy = oy + Number(y) * cell + cell / 2;
+    assert.deepEqual(bit.split(k), [x, y]);
+    pts[Number(k)] = [cx, cy];
+    grid += `<rect x="${cx - cell / 2 + 1}" y="${cy - cell / 2 + 1}" width="${cell - 2}" height="${cell - 2}" rx="4" fill="${k === 13n ? TINT.purple.bg : PANEL}"></rect>`;
+  }
+  const path = `<path d="M ${pts.map(p => p.join(' ')).join(' L ')}" fill="none" stroke="${C.color}" stroke-width="1.6" stroke-opacity="0.55"></path>`;
+  const nums = pts.map(([cx, cy], k) => `<text x="${cx}" y="${cy + 5}" text-anchor="middle" style="font-family: ${MONO}; font-size: 14px; font-weight: ${k === 13 ? 700 : 400}; fill: ${k === 13 ? C.color : INK}; stroke: ${k === 13 ? TINT.purple.bg : PANEL}; stroke-width: 4px; paint-order: stroke">${k}</text>`).join('');
+  const axes = [0, 1, 2, 3].map(i => `<text x="${ox + i * cell + cell / 2}" y="14" text-anchor="middle" style="font-family: ${MONO}; font-size: 12px; fill: ${SUB}">${i}</text><text x="${ox - 10}" y="${oy + i * cell + cell / 2 + 4}" text-anchor="middle" style="font-family: ${MONO}; font-size: 12px; fill: ${SUB}">${i}</text>`).join('');
+  const zsvg = `<svg role="img" aria-label="x と y が 0〜3 の格子に Morton のキーを書き、キーの順に線で結ぶと Z の形をくり返す" width="166" height="180" viewBox="0 0 166 180" style="display: block; flex: none">${grid}${path}${nums}${axes}<text x="${ox + 2 * cell}" y="${oy + 4 * cell + 18}" text-anchor="middle" style="font-family: ${SANS}; font-size: 12px; fill: ${SUB}">x →　　↓ y</text></svg>`;
+  assert.equal(bit.morton(3n, 2n), 13n);
+  const xy = (i, one) => i % 2 ? TINT.orange : TINT.blue;
+  const c12 = caseCard(C, '12', '座標を Morton 順のキーに', 'morton / split',
+    `<div style="display: flex; gap: 16px; align-items: flex-start">${zsvg}<div style="display: flex; flex-direction: column; gap: 2px; padding-top: 8px">${bits('x = 3', 3n, 4, () => TINT.blue, '', { lw: 40, cw: 16 })}${bits('y = 2', 2n, 4, () => TINT.orange, '', { lw: 40, cw: 16 })}${bits('キー', 13n, 8, xy, '= 13', { lw: 40, cw: 16 })}</div></div>` +
+    say('x を偶数位置（青）、y を奇数位置（橙）に交互に置く。上位の桁が同じなら正方形の区画の中でキーが続く。3 → 4 のように隣でない位置へ飛ぶこともある。'));
+  // 13
+  let r = 0x16n; const stages = [];
+  for (const [d, m] of [[1n, 0x55n], [2n, 0x33n], [4n, 0x0fn]]) { r = ((r & m) << d) | ((r >> d) & m); stages.push([d, r]); }
+  assert.equal(r, bit.reverse(0x16n)); assert.equal(r, 0x68n);
+  for (let v = 0n; v < 256n; v++) assert.equal(bit.reverse(bit.reverse(v)), v);
+  const c13 = caseCard(C, '13', 'ビットの並びを逆にする', 'reverse', [
+    bits(`x = ${hex(0x16n)}`, 0x16n, 8, ones(TINT.purple)),
+    ...stages.map(([d, v]) => bits(`${d} ビットずつ交換`, v, 8, ones(TINT.purple), d === 4n ? `= ${hex(v)}` : '', { group: Number(2n * d) })),
+  ].join('') + say('隣どうし、2 ビット組、4 ビット組の順に入れ替えると、8 回の取り出しが 3 段で済む。先頭の 0 も数に入れて反転する。'));
+  // 14
+  const m14 = 0x36n, x14 = 0xaan, g = bit.gather(x14, m14), s = bit.scatter(g, m14);
+  assert.deepEqual([g, s], [9n, 0x22n]);
+  for (let v = 0n; v < 256n; v++) assert.equal(bit.scatter(bit.gather(v, m14), m14), v & m14);
+  const inMask = i => (m14 >> BigInt(i)) & 1n;
+  const c14 = caseCard(C, '14', 'まばらな位置を詰める・配る', 'gather / scatter', [
+    bits(`m = ${hex(m14)}`, m14, 8, ones(TINT.purple)),
+    bits(`x = ${hex(x14)}`, x14, 8, i => inMask(i) ? TINT.purple : null),
+    bits('gather(x, m)', g, 8, i => i < 4 ? TINT.purple : null, `= ${g}`),
+    bits('scatter(9, m)', s, 8, i => inMask(i) ? TINT.purple : null, `= ${hex(s)}`),
+  ].join('') + say('m の 1 の位置（1, 2, 4, 5）だけを下から順に読み、下位へ詰める。配り直すと x & m に戻り、マスク外の情報は失う。'));
+  // 15
+  const x15 = 0xb4n;
+  assert.equal(bit.rank(x15, 5n), 2n); assert.equal(bit.select(x15, 2n), 5n);
+  const idx = `<div style="display: grid; grid-template-columns: 104px auto; column-gap: 10px"><span></span><span style="display: inline-flex; gap: 2px; padding: 0 2px">${[7, 6, 5, 4, 3, 2, 1, 0].map(i => `<span style="width: 22px; text-align: center; font-family: ${MONO}; font-size: 12px; color: ${SUB}">${i}</span>`).join('')}</span></div>`;
+  const c15 = caseCard(D, '15', '何番目の 1 か、どこにあるか', 'rank / select', idx + [
+    bits(`x = ${hex(x15)}`, x15, 8, ones(TINT.gray)),
+    bits('rank(x, 5)', x15, 8, (i, one) => i < 5 ? (one ? TINT.red : { bg: '#fbefed', fg: SUB }) : null, '= 2'),
+    bits('select(x, 2)', x15, 8, (i, one) => i === 5 ? TINT.red : one ? TINT.gray : null, '= 5'),
+  ].join('') + say('最下位を位置 0 とする。rank は区間 [0, 5) の 1 の個数、select は 0 から数えて 2 番目の 1 の位置。'));
+  // 16
+  assert.equal(bit.east(0x81n), 0x02n);
+  assert.notEqual((0x81n << 1n) & 0x100n, 0n); // H 列を消さないと H1 が A2 に回り込む
+  const S = 17, board = (bx, marks, shadeH) => {
+    let s = '';
+    for (let rk = 0; rk < 8; rk++) for (let fl = 0; fl < 8; fl++) {
+      const i = rk * 8 + fl, x = bx + fl * S, y = 8 + (7 - rk) * S, m = marks[i];
+      s += `<rect x="${x}" y="${y}" width="${S - 1}" height="${S - 1}" fill="${m ? m : shadeH && fl === 7 ? '#d5d8dc' : (rk + fl) % 2 ? '#ffffff' : PANEL}" stroke="${RULE}" stroke-width="0.5"></rect>`;
+    }
+    return s + 'abcdefgh'.split('').map((c, i) => `<text x="${bx + i * S + S / 2 - 0.5}" y="${8 + 8 * S + 14}" text-anchor="middle" style="font-family: ${MONO}; font-size: 11px; fill: ${SUB}">${c}</text>`).join('');
+  };
+  const before = board(10, { 0: D.color, 7: D.color }, true), after = board(232, { 1: D.color, 8: 'url(#ghost)' }, false);
+  const bsvg = `<svg role="img" aria-label="左の盤の A1 と H1 を東へ 1 マス動かすと、右の盤では B1 だけが残る。H 列を消さないと H1 は A2 に回り込む" width="440" height="${8 + 8 * S + 22}" viewBox="0 0 440 ${8 + 8 * S + 22}" style="display: block"><defs><pattern id="ghost" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4 L4 0" stroke="${D.color}" stroke-width="1"></path></pattern></defs>${before}${arrowSvg(170, 8 + 4 * S, 222, 8 + 4 * S)}<text x="196" y="${8 + 4 * S - 10}" text-anchor="middle" style="font-family: ${MONO}; font-size: 12px; fill: ${SUB}">east</text>${after}</svg>`;
+  const c16 = caseCard(D, '16', '盤面の駒をまとめて東へ', 'east', bsvg +
+    say('A1 = bit 0、H1 = bit 7、A2 = bit 8。0x81（A1 と H1）を東へずらすと B1（0x02）だけ。H 列（灰）を先に消さないと、H1 が斜線の A2 に回り込む。'));
+  return page({
+    title: '符号・桁配置・索引と盤面　11–16',
+    sub: 'ビットの並べ方を変えて、隣り合いや順位を保つ。値は examples/bits.mjs を呼んだ結果',
+    body: two([c11, c13, c15], [c12, c14, c16]),
+    foot: `紫は符号と桁配置、赤はデータ構造。11・13・14 は全 256 入力で往復を確かめた。式の導出と参照した実装は docs/cases/layout.md にある。`,
+  });
+}
+const arrowSvg = (x1, y1, x2, y2) => `<path d="M ${x1} ${y1} L ${x2 - 8} ${y2}" stroke="${INK}" stroke-width="2"></path><path d="M ${x2} ${y2} L ${x2 - 10} ${y2 - 5} L ${x2 - 10} ${y2 + 5} Z" fill="${INK}"></path>`;
+
+function circuitsFig() {
+  const F = FAMILY[5];
+  // 17: 各段でビット i が i − d の区間と合成する（d = 1, 2, 4）
+  const a = 255n, b = 0n, cin = 1n, sum = bit.add(a, b, cin);
+  assert.equal(sum, 256n);
+  for (let x = 0n; x < 256n; x++) for (let y = 0n; y < 256n; y += 17n) for (const c of [0n, 1n]) assert.equal(bit.add(x, y, c), x + y + c);
+  const carries = ((a + b + cin) ^ a ^ b) >> 1n; // ビット i から i + 1 への桁上げ
+  const X = i => 40 + (7 - i) * 46, Y = s => 34 + s * 52;
+  let net = '';
+  for (let i = 0; i < 8; i++) net += `<path d="M ${X(i)} ${Y(0)} L ${X(i)} ${Y(3) + 10}" stroke="${RULE}" stroke-width="2"></path>`;
+  [1, 2, 4].forEach((d, s) => {
+    for (let i = d; i < 8; i++) net += `<path d="M ${X(i - d)} ${Y(s)} L ${X(i)} ${Y(s + 1)}" stroke="${F.color}" stroke-width="1.4" stroke-opacity="0.6" fill="none"></path>`;
+    for (let i = 0; i < 8; i++) net += i >= d ? `<circle cx="${X(i)}" cy="${Y(s + 1)}" r="6" fill="${F.color}"></circle>` : `<circle cx="${X(i)}" cy="${Y(s + 1)}" r="3.5" fill="#ffffff" stroke="${SUB}" stroke-width="1.2"></circle>`;
+    net += `<text x="${X(0) + 34}" y="${Y(s + 1) + 4}" style="font-family: ${SANS}; font-size: 12px; fill: ${SUB}">${d} 離れと合成</text>`;
+  });
+  for (let i = 0; i < 8; i++) net += `<text x="${X(i)}" y="${Y(0) - 12}" text-anchor="middle" style="font-family: ${MONO}; font-size: 12px; fill: ${SUB}">${i}</text><rect x="${X(i) - 9}" y="${Y(0) - 6}" width="18" height="12" rx="3" fill="${PANEL}" stroke="${SUB}" stroke-width="1"></rect>`;
+  const nsvg = `<svg role="img" aria-label="8 ビットの並列プレフィックス。各段でビット i が 1、2、4 離れた下位の区間と生成・伝播を合成し、3 段で全ビットの桁上げがそろう" width="420" height="${Y(3) + 20}" viewBox="0 0 420 ${Y(3) + 20}" style="display: block; flex: none">${net}</svg>`;
+  const right = col(2,
+    `<div style="margin-bottom: 6px">${mono('G = GH OR (PH AND GL)', 14, INK, 600)}<br>${mono('P = PH AND PL', 14, INK, 600)}</div>`,
+    bits('a = 255', a, 8, ones(TINT.gray), '', { lw: 96 }),
+    bits('b = 0', b, 8, () => null, '', { lw: 96 }),
+    bits('伝播 P', a ^ b, 8, ones(TINT.gray), '全桁 1', { lw: 96 }),
+    bits('桁上げ', carries, 8, ones(TINT.gray), '+ c = 1', { lw: 96 }),
+    bits('和', sum, 9, ones(TINT.gray), `= ${sum}`, { lw: 96 }),
+    say('入力キャリーが 8 桁すべてを通って 256。8 ビットで切ると 0。リップルなら 8 桁を順に待つところを、合成 3 段で求める。'));
+  const c17 = caseCard(F, '17', 'キャリーを区間ごとに先読みする', 'add', `<div style="display: flex; gap: 28px; align-items: flex-start">${nsvg}${right}</div>` +
+    say('黒丸が生成 G と伝播 P の合成。上位 H と下位 L の順を逆にすると、上位が停止・下位が生成のときに誤る。回路の配置と遅延は再現していない。'), 1000);
+  // 18
+  const pa = 3n, pb = 3n, cm = bit.clmul(pa, pb);
+  assert.deepEqual([cm, pa * pb], [5n, 9n]);
+  const c18a = caseCard(F, '18', '桁上がりのない積', 'clmul', [
+    bits('a = 3 (x+1)', pa, 5, ones(TINT.gray)),
+    bits('a × bit 0', pa, 5, ones(TINT.gray)),
+    bits('a × bit 1', pa << 1n, 5, ones(TINT.gray)),
+    bits('XOR で足す', cm, 5, ones(TINT.gray), `= ${cm}（x²+1）`),
+    bits('整数の和なら', pa * pb, 5, ones({ bg: '#ffffff', fg: SUB }), `= ${pa * pb}`),
+  ].join('') + say('b = 3 の立っている位置ごとに a をずらして XOR。桁上がりが無いので 9 ではなく 5。'));
+  // CRC3: メッセージ 3 に x³ を掛け、上から 1011 をずらして XOR
+  let p = bit.clmul(3n, 8n); const steps = [[`3 × x³`, p, '']];
+  for (let d = 7n; d >= 0n; d--) if (p & (8n << d)) { steps.push([`⊕ 1011 ≪ ${d}`, 0b1011n << d, 'xor']); p ^= 0b1011n << d; steps.push(['=', p, '']); }
+  assert.equal(p, bit.crc3(3n)); assert.equal(p, 5n);
+  const c18b = caseCard(F, '18', '教材用の CRC3', 'crc3',
+    steps.map(([lab, v, k], i) => bits(lab, v, 5, k ? ones(TINT.red) : i === steps.length - 1 ? (j => j < 3 ? TINT.gray : null) : () => null, i === steps.length - 1 ? `剰余 ${p}` : '')).join('') +
+    say('生成多項式 x³+x+1（1011）。最高次から XOR して、下位 3 ビットが残る。生成多項式や入出力の規約が違う CRC とは値を比べられない。'));
+  return page({
+    title: '整数の桁上げと GF(2) の積　17–18',
+    sub: '桁上げを並列に先読みする加算と、桁上がりを捨てた積。値は examples/bits.mjs を呼んだ結果',
+    body: col(32, c17, row(32, c18a, c18b)),
+    foot: `17 は 256 × 16 × 2 通りを整数の和と照合した（テストでは 256² × 2）。論理のシミュレーションで、回路としての速さは比べていない。式と参照した実装は docs/cases/circuits.md にある。`,
+  });
+}
+
+// ---- 7. 文書の地図 ----
+function docsFig() {
+  const box = (path, what, w = 300, accent = INK) => `<div style="box-sizing: border-box; width: ${w}px; padding: 12px 16px; border-radius: 10px; border: 1px solid ${RULE}; border-left: 4px solid ${accent}; background: #ffffff">${mono(path, 14, accent, 700)}<div style="margin-top: 4px; font-size: 13px; line-height: 20px; color: ${INK}">${what}</div></div>`;
+  const arrowR = `<div style="align-self: center; font-size: 22px; color: ${SUB}">→</div>`;
+  const colm = (head, ...xs) => col(10, text(head, 13, SUB), ...xs);
+  const flow = `<div style="display: flex; gap: 18px; align-items: flex-start">
+${colm('入口', box('README.md', '図、18 例の早見表、まず試すコマンド', 280), box('docs/index.md', '18 例の一覧。入出力の幅、選ぶ条件と落とし穴、根拠の例', 280))}
+${arrowR}
+${colm('例ごとの式と反例', ...[['arithmetic.md', '01–05 乗除算と画素', FAMILY[0].color], ['masks.md', '06–10 集合と並列演算', FAMILY[1].color], ['layout.md', '11–16 桁配置・索引・盤面', FAMILY[3].color], ['circuits.md', '17–18 桁上げと GF(2)', FAMILY[5].color]].map(([f, w, c]) => box('cases/' + f, w, 260, c)))}
+${arrowR}
+${colm('原典と適用範囲', box('sources/arith.md', '定数除算の定理、TI の原票、乗算列', 280), box('sources/sets.md', '多重集合、ワード内比較、rank / select', 280), box('sources/codes.md', 'Gray・Morton・先読み加算', 280))}
+</div>`;
+  const side = row(18,
+    box('docs/radix.md', '同じ 6 系統を 3〜7 進で比べる。十進の 5 で割る表と、全数照合の記録', 470),
+    box('docs/issue-drafts/', '定数除算を 3〜7 進へ広げる Issue の原稿。GitHub には起票していない', 470, FAMILY[4].color));
+  const kinds = [['実装', '公開されているコード'], ['報告', '著者が実験や測定を報告したもの'], ['案', '論文・特許の設計、シミュレーション'], ['式', '一般の定義をその基数に当てはめたもの'], ['推定', '実装から導いた上限']];
+  const legend = card(col(8, serifH('根拠の書き分け（docs/radix.md の表）'),
+    `<div style="display: grid; grid-template-columns: 56px 1fr; column-gap: 12px; row-gap: 4px">${kinds.map(([k, v]) => `${mono(k, 14, INK, 700)}${text(v, 13)}`).join('')}</div>`), 600);
+  const open = card(col(8, serifH('確かめていないこと'),
+    note('実機の回路の動作（SN74284 の案など）、処理速度、08 の式を使う製品、5〜7 値の物理信号で動く先読み加算器。各資料の末尾に、追うための探索語がある。')), 368);
+  return page({
+    title: 'この調査の文書の読み方',
+    sub: '一覧から例へ、例から原典へ。どの文書も、式・入力・反例と、参照した箇所を対にして書いている',
+    body: col(28, flow, side, row(32, legend, open)),
+    foot: `コードは examples/bits.mjs、照合は tests/bits.test.mjs。どの文書も node docs/design/work/pdf.mjs で PDF にできる。`,
+  });
+}
+
 export const figures = {
   BitDivide: { title: '4 ビットを 5 で割る', png: 'divide.png', get html() { return divideFig(); } },
   BitMap: { title: 'ビット演算の 6 系統 18 例', png: 'map.png', get html() { return mapFig(); } },
   BitRadix: { title: '十進の 5 で割る、2〜7 進', png: 'radix.png', get html() { return radixFig(); } },
+  BitMasks: { title: '集合とワード内の並列演算 06–10', png: 'masks.png', get html() { return masksFig(); } },
+  BitLayout: { title: '符号・桁配置・索引と盤面 11–16', png: 'layout.png', get html() { return layoutFig(); } },
+  BitCircuits: { title: '整数の桁上げと GF(2) の積 17–18', png: 'circuits.png', get html() { return circuitsFig(); } },
+  BitDocs: { title: 'この調査の文書の読み方', png: 'docs.png', get html() { return docsFig(); } },
 };
