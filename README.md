@@ -28,7 +28,7 @@ Node.js 24 で確かめました。追加のパッケージは要りません。
 
 ```sh
 node examples/demo.mjs          # 18 例を番号順に表示
-node --test tests/bits.test.mjs # 素朴な計算との差分テスト
+npm test                        # 素朴な計算との差分テスト（node --test tests/bits.test.mjs と同じ）
 ```
 
 ```js
@@ -158,7 +158,7 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 <details>
 <summary><b>テストと図</b>　確かめ方、図の作り方、PDF</summary>
 
-- テスト: `node --test tests/bits.test.mjs`。短い幅は全入力を、素朴な計算（文字列の走査、総当たり、直列の CRC レジスタなど）と照合します。32 ビットの 03 と 64 ビットの 16 は、端・2 の累乗・7 の倍数の前後と、固定シード 52 の乱数 4096 件の標本です。
+- テスト: `npm test`（中身は `node --test tests/bits.test.mjs`。依存パッケージは無く、`npm install` は要りません。CI は無いので手元で実行します）。短い幅は全入力を、素朴な計算（文字列の走査、総当たり、直列の CRC レジスタなど）と照合します。32 ビットの 03 と 64 ビットの 16 は、端・2 の累乗・7 の倍数の前後と、固定シード 52 の乱数 4096 件の標本です。
 - 図: Claude Design で作図し、PNG に書き出したものです。図の値は `examples/bits.mjs` の実行結果です。図の一覧と作り方は [docs/design/images/README.md](docs/design/images/README.md) にあります。
 - PDF: `node docs/design/work/pdf.mjs` で、README と docs/ の文書を 1 本ずつ PDF にします（pandoc と Google Chrome が要ります）。出力先は `docs/design/work/out/pdf/` で、Git には入れません。1 本だけなら `node docs/design/work/pdf.mjs docs/index.md` のように文書を渡します。
 
