@@ -158,3 +158,19 @@ test('18 CRC は直列の3段レジスタで照合', () => {
     assert.equal(bit.crc3(a), state);
   }
 });
+
+test('入力検査 全関数が幅の外・負・BigInt 以外を RangeError にする', () => {
+  // 関数ごとに、正しい引数と、1 つだけ壊した引数の組を並べる
+  const bad = {
+    div5: [[16n], [-1n], [3], [null]], div7: [[256n], [-1n], [3]], mod7: [[1n << 32n], [-1n], [3]], times5: [[256n], [3]],
+    pixels: [[256n, 0n], [0n, 256n], [0n, 3]], lowest: [[256n], [3]], pop: [[256n], [3]], zeros: [[256n], [3]],
+    next: [[256n], [3]], hasByte: [[1n << 16n, 0n], [0n, 256n], [0n, 3]], gray: [[256n], [-1n], [3]], ungray: [[256n], [3]],
+    reverse: [[256n], [3]], gather: [[256n, 1n], [1n, 256n], [1n, 3]], scatter: [[256n, 1n], [1n, 256n], [3, 1n]],
+    morton: [[16n, 0n], [0n, 16n], [0n, 3]], split: [[256n], [-1n], [3]],
+    rank: [[256n, 0n], [0n, 9n], [0n, -1n], [0n, 3], [3, 0n]], select: [[256n, 0n], [0n, -1n], [0n, 3], [3, 0n]],
+    east: [[1n << 64n], [-1n], [3]], add: [[256n, 0n, 0n], [0n, 256n, 0n], [0n, 0n, 2n], [0n, 0n, 1]],
+    clmul: [[256n, 1n], [1n, 256n], [3, 1n]], crc3: [[256n], [-1n], [3]],
+  };
+  assert.deepEqual(Object.keys(bad).sort(), Object.keys(bit).sort());
+  for (const [name, list] of Object.entries(bad)) for (const args of list) assert.throws(() => bit[name](...args), RangeError, `${name}(${args.map(String)})`);
+});
