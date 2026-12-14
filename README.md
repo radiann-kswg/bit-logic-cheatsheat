@@ -87,7 +87,7 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 | 09 | 1 の個数 `pop` | 2 → 4 → 8 ビットの区画で小計を足す | 最後のマスクを外すと 0xFF が 0x48 になる |
 | 10 | 2 バイトに区切り文字があるか `hasByte` | `z = w XOR (c × 0x0101)`、`((z − 0x0101) & ~z & 0x8080) ≠ 0` | **あるかどうかだけ**に使う。位置のマスクは借りで誤る（0x0100 → 0x8080） |
 
-09 と 10 をビットのマスで追った図は、上の「集合とマスク」を開くとあります（左下が 09、右下が 10）。
+09 と 10 をビットのマスで追った図は、1 つ上の節「集合とマスク」の図の左下（09）と右下（10）にあります。
 
 詳しくは [docs/cases/masks.md](docs/cases/masks.md)。出典は [CPython・glibc・Vigna](docs/sources/sets.md#二値編の実装を確認する箇所)。
 
@@ -117,7 +117,7 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 | 15 | 1 の順位と位置 `rank`・`select` | `pop(x & ((1 << i) − 1))`、k 回消してから CTZ | rank は半開区間 [0, i)、select は 0 始まり。SDSL-lite の select は 1 始まり |
 | 16 | 盤面を東へずらす `east` | `(B & 0x7F7F7F7F7F7F7F7F) << 1` | H 列を消さないと次の段の A 列へ回り込む |
 
-15 の rank と select、16 の H 列の扱いを示した図は、上の「符号と桁配置」を開くとあります（下段）。
+15 の rank と select、16 の H 列の扱いを示した図は、1 つ上の節「符号と桁配置」の図の下段にあります。
 
 詳しくは [docs/cases/layout.md](docs/cases/layout.md)。出典は [SDSL-lite・Vigna・Stockfish](docs/sources/sets.md#二値編の実装を確認する箇所)。
 
