@@ -11,16 +11,16 @@ const here = dirname(fileURLToPath(import.meta.url));
 const sizes = JSON.parse(readFileSync(join(here, 'out', 'bit', 'sizes.json'), 'utf8'));
 const index = JSON.parse(readFileSync(src, 'utf8'));
 
-// 枠の名前（キャンバスの枠の上に出る）。README の順に横へ並べる
-const titles = { BitDivide: '4 ビットを 5 で割る', BitMap: 'ビット演算の 6 系統 18 例', BitRadix: '十進の 5 で割る、2〜7 進' };
-const PAGE = 'bit-logic', W = 1128, GAP_X = 80;
+// 枠の名前は bit.mjs の title。1 段目に README と文書の地図、2 段目に cases/ の図を並べる
+const ROWS = [['BitDivide', 'BitMap', 'BitRadix', 'BitDocs'], ['BitMasks', 'BitLayout', 'BitCircuits']];
+const PAGE = 'bit-logic', W = 1128, GAP_X = 80, ROW_Y = 1200;
 if (!index.pages.some(p => p.id === PAGE)) index.pages.push({ id: PAGE, name: 'bit-logic-cheatsheat' });
-Object.keys(titles).forEach((n, i) => {
+ROWS.forEach((names, r) => names.forEach((n, i) => {
   if (!sizes[n]) throw new Error(`sizes.json に ${n} が無い。先に node build.mjs bit`);
   const key = `${n}.dc.html`, old = index.boards[key];
   // 人がキャンバス上で動かした枠は位置を保ち、高さと名前だけ更新する
-  index.boards[key] = { ...(old ?? { x: i * (W + GAP_X), y: 0 }), w: W, h: sizes[n].h, title: titles[n], page: PAGE };
+  index.boards[key] = { ...(old ?? { x: i * (W + GAP_X), y: r * ROW_Y }), w: W, h: sizes[n].h, title: sizes[n].title, page: PAGE };
   if (!index.order.includes(key)) index.order.push(key);
-});
+}));
 writeFileSync(dst, JSON.stringify(index, null, 1));
-console.log(`${Object.keys(titles).length} boards on page ${PAGE} -> ${dst}`);
+console.log(`${ROWS.flat().length} boards on page ${PAGE} -> ${dst}`);

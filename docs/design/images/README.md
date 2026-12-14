@@ -1,6 +1,6 @@
 # 閲覧用の図
 
-README の図です。作図スクリプトで HTML を組み立て、PNG に書き出しました。同じ図を Claude Design のキャンバス「[bit-logic-cheatsheat README 図解](https://claude.ai/artifact/VGhZQr1KgdCFt7z9okWiAk)」の頁「bit-logic-cheatsheat」にも置いています。
+README と docs/ の各文書の図です。作図スクリプトで HTML を組み立て、PNG に書き出しました。同じ図を Claude Design のキャンバス「[bit-logic-cheatsheat README 図解](https://claude.ai/artifact/VGhZQr1KgdCFt7z9okWiAk)」の頁「bit-logic-cheatsheat」にも置いています。
 
 - 正本ではありません。内容の正本は下の表の「対応する箇所」です。食い違ったら正本を正とし、図を直します。
 - 図の中の値と例は、作図時に `examples/bits.mjs` を実行して得た値です。図に書いた言い切りの文（「0〜15 の全入力で一致する」「7n >> 5 は n = 14 で外れる」「k は全入力で商が合う最小の桁数」など）は、作図スクリプトの `assert` で確かめています。確かめに失敗すると図は書き出されません。
@@ -11,6 +11,10 @@ README の図です。作図スクリプトで HTML を組み立て、PNG に書
 | 1 | `divide.png` | BitDivide | 0〜15 に 13 を掛けた 8 ビットの積を上位 2・下位 6 に分け、上位が商になることを色で示す。成り立つ理由と、幅を変えると破れる 3 つの例 | `README.md`「4 ビットを 5 で割る」、`docs/cases/arithmetic.md` 01 |
 | 2 | `map.png` | BitMap | 6 系統 18 例。各例の入出力の幅と、`examples/bits.mjs` を呼んだ結果 | `README.md`「18 例の早見表」、`docs/index.md` |
 | 3 | `radix.png` | BitRadix | 十進の 5 で割るときの、2〜7 進の乗数・落とす桁数と、n = 4・5 の積の桁 | `README.md`「3〜7 進との比較」、`docs/radix.md`「十進の5を同じ入力幅条件で割る」 |
+| 4 | `masks.png` | BitMasks | 06〜10 を 8 ビット（10 は 16 ビット）のマスで。最下位の 1、CLZ と CTZ、同じ個数の次の組合せ（全 56 通り）、区画ごとの popcount、区切り文字の検出 | `README.md`「集合とマスク」、`docs/cases/masks.md` |
+| 5 | `layout.png` | BitLayout | 11〜16。Gray と二進の変化するビット、Morton 順の 4×4 格子、3 段のビット反転、抽出と分配、rank と select、盤面の東ずらし | `README.md`「符号と桁配置」、`docs/cases/layout.md` |
+| 6 | `circuits.png` | BitCircuits | 17〜18。8 ビットの並列プレフィックスの網と 255 + 0 + 1、桁上がりのない積 3 × 3 = 5、CRC3 の剰余 | `README.md`「回路」、`docs/cases/circuits.md` |
+| 7 | `docs.png` | BitDocs | 文書の読み方。README と一覧から cases/、sources/ へたどる流れ、根拠の書き分け、確かめていないこと | `README.md`「出典と確かめた範囲」、`docs/sources/` の 3 文書 |
 
 書き出し: 2026-12-14。
 
@@ -19,20 +23,20 @@ README の図です。作図スクリプトで HTML を組み立て、PNG に書
 作図スクリプトは `docs/design/work/` にあります。Node.js 18 以上と Google Chrome が要ります（Chrome の場所が既定と違うときは環境変数 `CHROME` で指定します）。
 
 ```sh
-node docs/design/work/build.mjs bit            # 3 枚すべて
+node docs/design/work/build.mjs bit            # 7 枚すべて
 node docs/design/work/build.mjs bit BitDivide  # 1 枚だけ
 ```
 
 | ファイル | 役割 |
 |---|---|
-| `work/bit.mjs` | 3 枚の図の定義。`examples/bits.mjs` を実行して値を作り、図の文を `assert` で確かめる |
+| `work/bit.mjs` | 7 枚の図の定義。`examples/bits.mjs` を実行して値を作り、図の文を `assert` で確かめる |
 | `work/lib.mjs` | 図の共通部品（書体、カード）。兄弟リポジトリと同じもの |
 | `work/build.mjs` | 高さを測り、PNG を 2 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/bit/` に書く（どちらも Git には入れない） |
-| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` の頁「bit-logic-cheatsheat」（id は bit-logic）に、3 枚の枠を書き足す |
+| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` の頁「bit-logic-cheatsheat」（id は bit-logic）に、図の枠を書き足す |
 
 ## 図の約束
 
 - 商の色は 0 が灰、1 が青、2 が緑、3 が橙です。太い縦線の左が読む桁（商）、右が落とす桁です。色だけに頼らず、どのマスにも数字を書きます。
-- 図 2 の系統の色は、整数の乗除算が青、集合とマスクが緑、ワード内の並列演算が橙、符号と桁配置が紫、データ構造が赤、回路が灰です。
+- 図 2・4〜7 の系統の色は、整数の乗除算が青、集合とマスクが緑、ワード内の並列演算が橙、符号と桁配置が紫、データ構造が赤、回路が灰です。
 - 文字は図の幅 1128 px に対して 12 px 以上です。
 - 書体は見出しが明朝（Noto Serif JP）、本文がゴシック（BIZ UDP ゴシック）、コードが等幅です。

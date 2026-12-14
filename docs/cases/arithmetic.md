@@ -22,6 +22,8 @@
 
 4×13 は 0x34、5×13 は 0x41。下位4ビットだけ保存すると 0x41 の 1 しか残らない。積を拡幅しても n=64 では 13 となり、正解 12 とずれる。
 
+![4 ビットを 5 で割る表。0〜15 の各 n に 13 を掛けた 8 ビットの積を上位 2 ビットと下位 6 ビットに分け、上位 2 ビットが商 0〜3 になることを色で示す](../design/images/divide.png)
+
 - 実装は [LLVM 20.1.8 `UnsignedDivisionByConstantInfo::get`](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/llvm/lib/Support/DivisionByConstantInfo.cpp#L73-L155) の乗数と後シフトを参照。RISC-V M の [Multiplication Operations](https://github.com/riscv/riscv-isa-manual/blob/main/src/unpriv/m-st-ext.adoc) に符号なし上位語 `MULHU` がある。ここでは語境界と切り出し位置が異なるので、十分な幅の通常積をシフトする。
 - 回路案は [TI 原票と読み出し条件](../sources/arith.md) を参照。SN74284N の Y7:Y6 が対象。出力はプルアップ等が要る構成で、LED の直結も実機での除算も未検証。
 

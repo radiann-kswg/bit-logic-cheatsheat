@@ -69,6 +69,8 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 | 07 | CLZ と CTZ `zeros` | 右へ 1・2・4 ずらして OR で埋め、`8 − pop` | 0 では両方 8。命令の幅（XLEN）と合わせる |
 | 08 | 同じ個数の次の値 `next` | `c = x & −x`、`r = x + c`、`r OR (((r XOR x) >> 2) / c)` | 0 と最後の組合せ（11100000₂ など）は `null` |
 
+![06〜10 の例をビットのマスで示す。最下位の 1 の取り出し、両端の 0 の数え方、同じ個数の次の組合せ、2・4・8 ビットの区画で足す popcount、2 バイトの区切り文字の検出](docs/design/images/masks.png)
+
 詳しくは [docs/cases/masks.md](docs/cases/masks.md)。08 は作者の公開例までを確かめ、同じ式を使う製品は確かめていません。
 
 </details>
@@ -95,6 +97,8 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 | 13 | ビット反転 `reverse` | (1, 0x55)・(2, 0x33)・(4, 0x0F) の 3 段で交換 | 先頭の 0 も幅に含める |
 | 14 | 抽出と分配 `gather`・`scatter` | マスクの 1 を下から順に詰める・配る | マスクの外の情報は戻らない |
 
+![11〜16 の例。二進と Gray 符号の変化するビット、4×4 の格子の Morton 順、3 段のビット反転、マスクによる抽出と分配、rank と select、盤面を東へずらすときの H 列の扱い](docs/design/images/layout.png)
+
 詳しくは [docs/cases/layout.md](docs/cases/layout.md)。出典は [Gray の特許・SymPy・libmorton・Clang の BMI2](docs/sources/codes.md)。
 
 </details>
@@ -119,6 +123,8 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 | 17 | 並列プレフィックス加算 `add` | `G = GH OR (PH AND GL)`、`P = PH AND PL` を 1 → 2 → 4 → 8 ビットへ | 上位と下位を入れ替えて合成すると誤る |
 | 18 | GF(2) の積と CRC `clmul`・`crc3` | 立っている位置ごとに `a << i` を XOR | 3 × 3 は整数なら 9、GF(2) では 5。CRC の規約が違えば値は比べられない |
 
+![17〜18 の例。8 ビットの並列プレフィックスで 1・2・4 離れた区間と合成する網と 255 + 0 + 1 の桁上げ、3 × 3 の桁上がりのない積が 5 になること、CRC3 の剰余の求め方](docs/design/images/circuits.png)
+
 詳しくは [docs/cases/circuits.md](docs/cases/circuits.md)。出典は [Brent と Kung・Yosys・RISC-V Zbc・Linux](docs/sources/codes.md)。デモは論理のシミュレーションで、通常の加算命令より速いとはいえません。
 
 </details>
@@ -136,6 +142,8 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 
 <details>
 <summary><b>出典と確かめた範囲</b>　実装・論文・特許の区別、未確認の点</summary>
+
+![この調査の文書の読み方。README と docs/index.md から cases/ の 4 文書、sources/ の 3 文書へたどる流れと、radix.md・Issue の原稿、根拠の種類、確かめていないこと](docs/design/images/docs.png)
 
 - 出典は 2026-12-14 に確かめました。公開されている実装（コンパイラ・ライブラリ・命令セット）、論文や特許の提案、ここで作った例を分けて書いています。
 - 確かめていないこと:
