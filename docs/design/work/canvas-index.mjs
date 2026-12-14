@@ -1,4 +1,4 @@
-// キャンバスの project/canvas.json に、bit-logic-cheatsheat の頁と図の枠を書き足す。
+// キャンバスの project/canvas.json に、bit-logic-cheatsheat の 3 頁（README の図・18 例の図・確かめ方）と図の枠を書き足す。
 // 使い方: node canvas-index.mjs <読み出した canvas.json> <書き出し先の canvas.json>
 // 図の高さは out/bit/sizes.json（node build.mjs bit が書く）から取る。ほかの頁の枠には触れない。
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -11,16 +11,26 @@ const here = dirname(fileURLToPath(import.meta.url));
 const sizes = JSON.parse(readFileSync(join(here, 'out', 'bit', 'sizes.json'), 'utf8'));
 const index = JSON.parse(readFileSync(src, 'utf8'));
 
-// 枠の名前は bit.mjs の title。1 段目に README と文書の地図、2 段目に cases/ の図、3 段目に後から足した 02–05 と確かめ方を並べる（動かした枠は位置を保つので、足す図は新しい段に置く）
-const ROWS = [['BitDivide', 'BitMap', 'BitRadix', 'BitDocs'], ['BitMasks', 'BitLayout', 'BitCircuits'], ['BitArith', 'BitChecks']];
-const PAGE = 'bit-logic', W = 1128, GAP_X = 80, ROW_Y = 1200;
-if (!index.pages.some(p => p.id === PAGE)) index.pages.push({ id: PAGE, name: 'bit-logic-cheatsheat' });
-ROWS.forEach((names, r) => names.forEach((n, i) => {
-  if (!sizes[n]) throw new Error(`sizes.json に ${n} が無い。先に node build.mjs bit`);
-  const key = `${n}.dc.html`, old = index.boards[key];
-  // 人がキャンバス上で動かした枠は位置を保ち、高さと名前だけ更新する
-  index.boards[key] = { ...(old ?? { x: i * (W + GAP_X), y: r * ROW_Y }), w: W, h: sizes[n].h, title: sizes[n].title, page: PAGE };
-  if (!index.order.includes(key)) index.order.push(key);
-}));
+// 頁ごとに 1 段で並べる。枠の名前は bit.mjs の figures のキー
+const PAGES = [
+  { id: 'bit-logic', name: 'README の図', boards: ['BitDivide', 'BitMap', 'BitRadix', 'BitDocs'] },
+  { id: 'bit-cases', name: '18 例の図', boards: ['BitArith', 'BitMasks', 'BitLayout', 'BitCircuits'] },
+  { id: 'bit-checks', name: '確かめ方', boards: ['BitChecks'] },
+];
+const W = 1128, GAP_X = 80;
+const ours = [];
+for (const p of PAGES) {
+  const page = index.pages.find(q => q.id === p.id);
+  if (page) page.name = p.name; else index.pages.push({ id: p.id, name: p.name });
+  p.boards.forEach((n, i) => {
+    if (!sizes[n]) throw new Error(`sizes.json に ${n} が無い。先に node build.mjs bit`);
+    const key = `${n}.dc.html`, old = index.boards[key];
+    // 同じ頁の中で人が動かした枠は位置を保つ。頁が変わった枠は並べ直す
+    const at = old?.page === p.id ? { x: old.x, y: old.y } : { x: i * (W + GAP_X), y: 0 };
+    index.boards[key] = { ...old, ...at, w: W, h: sizes[n].h, title: sizes[n].title, page: p.id };
+    ours.push(key);
+  });
+}
+index.order = [...index.order.filter(k => !ours.includes(k)), ...ours];
 writeFileSync(dst, JSON.stringify(index, null, 1));
-console.log(`${ROWS.flat().length} boards on page ${PAGE} -> ${dst}`);
+console.log(`${ours.length} boards on ${PAGES.length} pages -> ${dst}`);
