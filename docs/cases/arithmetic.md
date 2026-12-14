@@ -27,6 +27,8 @@
 - 実装は [LLVM 20.1.8 `UnsignedDivisionByConstantInfo::get`](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/llvm/lib/Support/DivisionByConstantInfo.cpp#L73-L155) の乗数と後シフトを参照。RISC-V M の [Multiplication Operations](https://github.com/riscv/riscv-isa-manual/blob/main/src/unpriv/m-st-ext.adoc) に符号なし上位語 `MULHU` がある。ここでは語境界と切り出し位置が異なるので、十分な幅の通常積をシフトする。
 - 回路案は [TI 原票と読み出し条件](../sources/arith.md) を参照。SN74284N の Y7:Y6 が対象。出力はプルアップ等が要る構成で、LED の直結も実機での除算も未検証。
 
+![02〜05 の例をビットのマスで示す。7 で割るときに和を 8 ビットに収める手順、7 の余りを区間の番号として読む帯、5 倍の結果が 8 ビットからあふれる様子、2 画素の飽和と、和を作らない平均](../design/images/arith.png)
+
 <a id="case-02"></a>
 
 ## 02　8ビットの入力を7で割る `div7`

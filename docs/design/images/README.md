@@ -15,6 +15,8 @@ README と docs/ の各文書の図です。作図スクリプトで HTML を組
 | 5 | `layout.png` | BitLayout | 11〜16。Gray と二進の変化するビット、Morton 順の 4×4 格子、3 段のビット反転、抽出と分配、rank と select、盤面の東ずらし | `README.md`「符号と桁配置」、`docs/cases/layout.md` |
 | 6 | `circuits.png` | BitCircuits | 17〜18。8 ビットの並列プレフィックスの網と 255 + 0 + 1、桁上がりのない積 3 × 3 = 5、CRC3 の剰余 | `README.md`「回路」、`docs/cases/circuits.md` |
 | 7 | `docs.png` | BitDocs | 文書の読み方。README と一覧から cases/、sources/ へたどる流れ、根拠の書き分け、確かめていないこと | `README.md`「出典と確かめた範囲」、`docs/sources/` の 3 文書 |
+| 8 | `arith.png` | BitArith | 02〜05 をマスで。div7 で和を 8 ビットに収める手順と素朴な n + h のあふれ、mod7 の区間読み、times5 の幅、pixels の飽和と平均 | `README.md`「整数の乗除算」、`docs/cases/arithmetic.md` 02〜05 |
+| 9 | `checks.png` | BitChecks | 実装・照合・書き出しの流れと、例ごとの入力の幅・照合件数・全数か標本か | `README.md`「テストと図」、`tests/` |
 
 書き出し: 2026-12-14。
 
@@ -23,13 +25,13 @@ README と docs/ の各文書の図です。作図スクリプトで HTML を組
 作図スクリプトは `docs/design/work/` にあります。Node.js 18 以上と Google Chrome が要ります（Chrome の場所が既定と違うときは環境変数 `CHROME` で指定します）。
 
 ```sh
-node docs/design/work/build.mjs bit            # 7 枚すべて
+node docs/design/work/build.mjs bit            # 9 枚すべて
 node docs/design/work/build.mjs bit BitDivide  # 1 枚だけ
 ```
 
 | ファイル | 役割 |
 |---|---|
-| `work/bit.mjs` | 7 枚の図の定義。`examples/bits.mjs` を実行して値を作り、図の文を `assert` で確かめる |
+| `work/bit.mjs` | 9 枚の図の定義。`examples/bits.mjs` を実行して値を作り、図の文を `assert` で確かめる |
 | `work/lib.mjs` | 図の共通部品（書体、カード）。兄弟リポジトリと同じもの |
 | `work/build.mjs` | 高さを測り、PNG を 2 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/bit/` に書く（どちらも Git には入れない） |
 | `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` の頁「bit-logic-cheatsheat」（id は bit-logic）に、図の枠を書き足す |
@@ -37,6 +39,6 @@ node docs/design/work/build.mjs bit BitDivide  # 1 枚だけ
 ## 図の約束
 
 - 商の色は 0 が灰、1 が青、2 が緑、3 が橙です。太い縦線の左が読む桁（商）、右が落とす桁です。色だけに頼らず、どのマスにも数字を書きます。
-- 図 2・4〜7 の系統の色は、整数の乗除算が青、集合とマスクが緑、ワード内の並列演算が橙、符号と桁配置が紫、データ構造が赤、回路が灰です。
+- 図 2・4〜8 の系統の色は、整数の乗除算が青、集合とマスクが緑、ワード内の並列演算が橙、符号と桁配置が紫、データ構造が赤、回路が灰です。
 - 文字は図の幅 1128 px に対して 12 px 以上です。
 - 書体は見出しが明朝（Noto Serif JP）、本文がゴシック（BIZ UDP ゴシック）、コードが等幅です。

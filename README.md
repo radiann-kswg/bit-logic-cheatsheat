@@ -58,6 +58,8 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 | 04 | 5 倍 `times5` | `(n << 2) + n` | 結果は 11 ビット。8 ビットでは 52 × 5 が 4 になる |
 | 05 | 2 画素の飽和と平均 `pixels` | `min(a + b, 255)`、`(a OR b) − ((a XOR b) >> 1)` | 平均は中点を上に丸める。偶数丸めとは 0 と 1 で分かれる |
 
+![02〜05 の例をビットのマスで示す。7 で割るときに和を 8 ビットに収める手順、7 の余りを区間の番号として読む帯、5 倍の結果が 8 ビットからあふれる様子、2 画素の飽和と、和を作らない平均](docs/design/images/arith.png)
+
 詳しくは [docs/cases/arithmetic.md](docs/cases/arithmetic.md)。出典は [LLVM・Granlund と Montgomery・libdivide・fastmod・GCC・RISC-V](docs/sources/arith.md)。
 
 </details>
@@ -84,6 +86,8 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 |---:|---|---|---|
 | 09 | 1 の個数 `pop` | 2 → 4 → 8 ビットの区画で小計を足す | 最後のマスクを外すと 0xFF が 0x48 になる |
 | 10 | 2 バイトに区切り文字があるか `hasByte` | `z = w XOR (c × 0x0101)`、`((z − 0x0101) & ~z & 0x8080) ≠ 0` | **あるかどうかだけ**に使う。位置のマスクは借りで誤る（0x0100 → 0x8080） |
+
+09 と 10 をビットのマスで追った図は、上の「集合とマスク」を開くとあります（左下が 09、右下が 10）。
 
 詳しくは [docs/cases/masks.md](docs/cases/masks.md)。出典は [CPython・glibc・Vigna](docs/sources/sets.md)。
 
@@ -112,6 +116,8 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 |---:|---|---|---|
 | 15 | 1 の順位と位置 `rank`・`select` | `pop(x & ((1 << i) − 1))`、k 回消してから CTZ | rank は半開区間 [0, i)、select は 0 始まり。SDSL-lite の select は 1 始まり |
 | 16 | 盤面を東へずらす `east` | `(B & 0x7F7F7F7F7F7F7F7F) << 1` | H 列を消さないと次の段の A 列へ回り込む |
+
+15 の rank と select、16 の H 列の扱いを示した図は、上の「符号と桁配置」を開くとあります（下段）。
 
 詳しくは [docs/cases/layout.md](docs/cases/layout.md)。出典は [SDSL-lite・Vigna・Stockfish](docs/sources/sets.md)。
 
@@ -160,8 +166,10 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 <details>
 <summary><b>テストと図</b>　確かめ方、図の作り方、PDF</summary>
 
-- テスト: `npm test`（中身は `node --test tests/bits.test.mjs`。依存パッケージは無く、`npm install` は要りません。CI は無いので手元で実行します）。
-- C# 版のテスト: `powershell -NoProfile -File tests/Test-BitRadix.ps1`（Windows PowerShell 5.1 の `Add-Type`）か、`dotnet run --project tests/BitRadix.Tests.csproj`（.NET 8 以降）。どちらも [tests/BitRadixTests.cs](tests/BitRadixTests.cs) を使い、JS のテストと同じ全数照合と入力検査を行います（約 1,738 万回の照合）。短い幅は全入力を、素朴な計算（文字列の走査、総当たり、直列の CRC レジスタなど）と照合します。32 ビットの 03 と 64 ビットの 16 は、端・2 の累乗・7 の倍数の前後と、固定シード 52 の乱数 4096 件の標本です。
+![確かめ方。JavaScript と C# の実装を同じ表で照合し、図と PDF を書き出す流れと、例ごとの入力の幅、照合の件数、全数か標本か、照合の相手](docs/design/images/checks.png)
+
+- テスト: `npm test`（中身は `node --test tests/bits.test.mjs`。依存パッケージは無く、`npm install` は要りません。CI は無いので手元で実行します）。短い幅は全入力を、素朴な計算（文字列の走査、総当たり、直列の CRC レジスタなど）と照合します。32 ビットの 03 と 64 ビットの 16 は、端・2 の累乗・7 の倍数の前後と、固定シード 52 の乱数 4096 件の標本です。
+- C# 版のテスト: `powershell -NoProfile -File tests/Test-BitRadix.ps1`（Windows PowerShell 5.1 の `Add-Type`）か、`dotnet run --project tests/BitRadix.Tests.csproj`（.NET 8 以降）。どちらも [tests/BitRadixTests.cs](tests/BitRadixTests.cs) を使い、JS のテストと同じ全数照合と入力検査を行います（約 1,738 万回の照合）。
 - 図: Claude Design で作図し、PNG に書き出したものです。図の値は `examples/bits.mjs` の実行結果です。図の一覧と作り方は [docs/design/images/README.md](docs/design/images/README.md) にあります。
 - PDF: `node docs/design/work/pdf.mjs` で、README と docs/ の文書を 1 本ずつ PDF にします（pandoc と Google Chrome が要ります）。出力先は `docs/design/work/out/pdf/` で、Git には入れません。1 本だけなら `node docs/design/work/pdf.mjs docs/index.md` のように文書を渡します。
 
