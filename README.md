@@ -41,6 +41,8 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 
 計算はすべて BigInt です（出力の末尾の `n` は BigInt の印）。幅を外れた入力は `RangeError` になります。npm のパッケージではなく、読むための独立した例です。
 
+同じ 23 関数の C# 版を [csharp/BitRadix.cs](csharp/BitRadix.cs)（`RadianN.Cheatsheat.BitRadix`、値は `System.Numerics.BigInteger`）に置きました。Unity・.NET・Windows PowerShell 5.1 の `Add-Type` のどれでも通る C# 5 で書いた見本で、パッケージにはしていません。名前は JS の先頭を大文字にしたもの（`div5` → `Div5`）で、幅を外れた入力は `ArgumentOutOfRangeException` になります。
+
 ## 詳しく
 
 見出しを押すと開きます。式の導出、通常の実装との比較、反例、出典の該当箇所は、各章の末尾のリンク先にあります。
@@ -158,7 +160,8 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 <details>
 <summary><b>テストと図</b>　確かめ方、図の作り方、PDF</summary>
 
-- テスト: `npm test`（中身は `node --test tests/bits.test.mjs`。依存パッケージは無く、`npm install` は要りません。CI は無いので手元で実行します）。短い幅は全入力を、素朴な計算（文字列の走査、総当たり、直列の CRC レジスタなど）と照合します。32 ビットの 03 と 64 ビットの 16 は、端・2 の累乗・7 の倍数の前後と、固定シード 52 の乱数 4096 件の標本です。
+- テスト: `npm test`（中身は `node --test tests/bits.test.mjs`。依存パッケージは無く、`npm install` は要りません。CI は無いので手元で実行します）。
+- C# 版のテスト: `powershell -NoProfile -File tests/Test-BitRadix.ps1`（Windows PowerShell 5.1 の `Add-Type`）か、`dotnet run --project tests/BitRadix.Tests.csproj`（.NET 8 以降）。どちらも [tests/BitRadixTests.cs](tests/BitRadixTests.cs) を使い、JS のテストと同じ全数照合と入力検査を行います（約 1,738 万回の照合）。短い幅は全入力を、素朴な計算（文字列の走査、総当たり、直列の CRC レジスタなど）と照合します。32 ビットの 03 と 64 ビットの 16 は、端・2 の累乗・7 の倍数の前後と、固定シード 52 の乱数 4096 件の標本です。
 - 図: Claude Design で作図し、PNG に書き出したものです。図の値は `examples/bits.mjs` の実行結果です。図の一覧と作り方は [docs/design/images/README.md](docs/design/images/README.md) にあります。
 - PDF: `node docs/design/work/pdf.mjs` で、README と docs/ の文書を 1 本ずつ PDF にします（pandoc と Google Chrome が要ります）。出力先は `docs/design/work/out/pdf/` で、Git には入れません。1 本だけなら `node docs/design/work/pdf.mjs docs/index.md` のように文書を渡します。
 
