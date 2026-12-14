@@ -177,4 +177,4 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 
 ## ライセンス
 
-[MIT License](LICENSE)
+[MIT License](LICENSE)。`SOUL.md`（開発時の会話のペルソナ）だけは MIT License の対象外で、条件は [ROLEPLAY-LICENSE.md](ROLEPLAY-LICENSE.md) にあります。
