@@ -4,24 +4,6 @@
 
 2 進論理の高度拡張 / Cheat Code for Bit (2-Value) Logic Extension。同じ手法を 3〜7 進に移した例は、[trit-logic](https://github.com/radiann-kswg/trit-logic/tree/main/cheatsheat)・[quadit-logic](https://github.com/radiann-kswg/quadit-logic/tree/main/cheatsheat)・[quint-logic](https://github.com/radiann-kswg/quint-logic/tree/main/cheatsheat)・[sext-logic](https://github.com/radiann-kswg/sext-logic/tree/main/cheatsheat)・[sept-logic](https://github.com/radiann-kswg/sept-logic/tree/main/cheatsheat) の `cheatsheat/` にあります。
 
-## 4 ビットを 5 で割る
-
-![4 ビットを 5 で割る表。0〜15 の各 n に 13 を掛けた 8 ビットの積を、上位 2 ビットと下位 6 ビットに分けて並べ、上位 2 ビットが商 0〜3 になることを色で示す。右に、成り立つ理由と、幅を変えると破れる 3 つの例](docs/design/images/divide.png)
-
-- 0〜15 の n に 13 を掛け、8 ビットの積の **左 2 ビット** を読むと、`n / 5` の商になります。`(13 × n) >> 6` で割り算 1 回を置き換えます。
-- 13 × 5 = 65 = 64 + 1 なので、ずれは n/320 だけです。n ≤ 15 ならそのずれは商が変わる隙間 1/5 に届きません。乗数を 7、落とす桁を 5 に減らすと n = 14 で、入力を 4 ビットより広げると n = 64 で外れます。
-
-## 18 例の早見表
-
-![ビット演算の 6 系統 18 例。整数の乗除算（01〜05）、集合とマスク（06〜08）、ワード内の並列演算（09〜10）、符号と桁配置（11〜14）、データ構造（15〜16）、回路（17〜18）の各例に、入出力の幅と、examples/bits.mjs を呼んだ結果の例を添える](docs/design/images/map.png)
-
-| 読みたいこと | 入口 |
-|---|---|
-| 目的に合う手法と、使える幅を探す | [二値の 6 系統 18 例](docs/index.md) |
-| 同じ手法を 3〜7 進に移す | [5 基数 × 6 系統の比較と照合件数](docs/radix.md) |
-| 乗数・積の幅・切り出し位置を確かめる | [定数除算の検証案（Issue の下書き）](docs/issue-drafts/high-digits-division-radix-3-to-7.md) |
-| 出典の該当箇所を調べる | [整数と TI の乗算器](docs/sources/arith.md) · [集合と索引](docs/sources/sets.md) · [符号と加算器](docs/sources/codes.md) |
-
 ## まず試す
 
 Node.js 24 で確かめました。追加のパッケージは要りません。リポジトリの直下で実行します。
@@ -43,31 +25,49 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 
 同じ 23 関数の C# 版を [csharp/BitRadix.cs](csharp/BitRadix.cs)（`RadianN.Cheatsheat.BitRadix`、値は `System.Numerics.BigInteger`）に置きました。Unity・.NET・Windows PowerShell 5.1 の `Add-Type` のどれでも通る C# 5 で書いた見本で、パッケージにはしていません。名前は JS の先頭を大文字にしたもの（`div5` → `Div5`）で、幅を外れた入力は `ArgumentOutOfRangeException` になります。
 
+## 4 ビットを 5 で割る
+
+![4 ビットを 5 で割る表。0〜15 の各 n に 13 を掛けた 8 ビットの積を、上位 2 ビットと下位 6 ビットに分けて並べ、上位 2 ビットが商 0〜3 になることを色で示す。右に、成り立つ理由と、幅を変えると破れる 3 つの例](docs/design/images/divide.png)
+
+- 0〜15 の n に 13 を掛け、8 ビットの積の **左 2 ビット** を読むと、`n / 5` の商になります。`(13 × n) >> 6` で割り算 1 回を置き換えます。
+- 13 × 5 = 65 = 64 + 1 なので、ずれは n/320 だけです。n ≤ 15 ならそのずれは商が変わる隙間 1/5 に届きません。乗数を 7、落とす桁を 5 に減らすと n = 14 で、入力を 4 ビットより広げると n = 64 で外れます。
+
+## 18 例の早見表
+
+![ビット演算の 6 系統 18 例。整数の乗除算（01〜05）、集合とマスク（06〜08）、ワード内の並列演算（09〜10）、符号と桁配置（11〜14）、データ構造（15〜16）、回路（17〜18）の各例に、入出力の幅と、examples/bits.mjs を呼んだ結果の例を添える](docs/design/images/map.png)
+
+| 読みたいこと | 入口 |
+|---|---|
+| 目的に合う手法と、使える幅を探す | [二値の 6 系統 18 例](docs/index.md) |
+| 同じ手法を 3〜7 進に移す | [5 基数 × 6 系統の比較と照合件数](docs/radix.md) |
+| 乗数・積の幅・切り出し位置を確かめる | [商を読む条件と余りまで求める条件](docs/sources/arith.md#商を読む条件と余りまで求める条件) |
+| 出典の該当箇所を調べる | [整数の乗除算の原典](docs/sources/arith.md) · [多重集合・ワード内比較・rank / select](docs/sources/sets.md) · [反射 Gray 符号・Morton 順序・桁上げ先読み](docs/sources/codes.md) |
+
 ## 詳しく
 
-見出しを押すと開きます。式の導出、通常の実装との比較、反例、出典の該当箇所は、各章の末尾のリンク先にあります。
+式の導出、通常の実装との比較、反例、出典の該当箇所は、各章の末尾のリンク先にあります。
 
 <details>
 <summary><b>整数の乗除算（01〜05）</b>　割らずに割る、掛けずに掛ける、画素の飽和と平均</summary>
 
-| 番号 | すること | 式 | 落とし穴 |
+| 例 | すること | 式 | 落とし穴 |
 |---:|---|---|---|
 | 01 | u4 を 5 で割る `div5` | `(13n) >> 6` | 積は 8 ビット要る。4 ビットに切ると商が消える |
 | 02 | u8 を 7 で割る `div7` | `h = (37n) >> 8`、`(h + ((n − h) >> 1)) >> 2` | `(n + h) >> 3` は 8 ビットの和があふれる（n = 255 で 4） |
 | 03 | u32 の 7 の余り `mod7` | `L = (M × n) mod 2⁶⁴`、`(7L) >> 64` | 2 回目の積は 67 ビット要る |
 | 04 | 5 倍 `times5` | `(n << 2) + n` | 結果は 11 ビット。8 ビットでは 52 × 5 が 4 になる |
-| 05 | 2 画素の飽和と平均 `pixels` | `min(a + b, 255)`、`(a OR b) − ((a XOR b) >> 1)` | 平均は中点を上に丸める。偶数丸めとは 0 と 1 で分かれる |
+| 05 | 2 画素の飽和と平均 `pixels` | `min(a + b, 255)`、`(a OR b) − ((a XOR b) >> 1)` | 平均は中点を上に丸める。0 と 1 の平均が 1 になり、偶数丸め（0）と分かれる |
 
 ![02〜05 の例をビットのマスで示す。7 で割るときに和を 8 ビットに収める手順、7 の余りを区間の番号として読む帯、5 倍の結果が 8 ビットからあふれる様子、2 画素の飽和と、和を作らない平均](docs/design/images/arith.png)
 
-詳しくは [docs/cases/arithmetic.md](docs/cases/arithmetic.md)。出典は [LLVM・Granlund と Montgomery・libdivide・fastmod・GCC・RISC-V](docs/sources/arith.md)。
+詳しくは [docs/cases/arithmetic.md](docs/cases/arithmetic.md)。出典は [LLVM・Granlund と Montgomery・libdivide・fastmod・GCC・RISC-V](docs/sources/arith.md#二進の原論文と実装)。
 
 </details>
 
 <details>
 <summary><b>集合とマスク（06〜08）</b>　最下位の 1、両端の 0、同じ個数の次の組合せ</summary>
 
-| 番号 | すること | 式 | 落とし穴 |
+| 例 | すること | 式 | 落とし穴 |
 |---:|---|---|---|
 | 06 | 最下位の 1 を取り出し、消す `lowest` | `x & −x`、`x & (x − 1)` | 0 では両方 0 |
 | 07 | CLZ と CTZ `zeros` | 右へ 1・2・4 ずらして OR で埋め、`8 − pop` | 0 では両方 8。命令の幅（XLEN）と合わせる |
@@ -82,21 +82,21 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 <details>
 <summary><b>ワード内の並列演算（09〜10）</b>　SWAR の popcount、区切り文字の検出</summary>
 
-| 番号 | すること | 式 | 落とし穴 |
+| 例 | すること | 式 | 落とし穴 |
 |---:|---|---|---|
 | 09 | 1 の個数 `pop` | 2 → 4 → 8 ビットの区画で小計を足す | 最後のマスクを外すと 0xFF が 0x48 になる |
 | 10 | 2 バイトに区切り文字があるか `hasByte` | `z = w XOR (c × 0x0101)`、`((z − 0x0101) & ~z & 0x8080) ≠ 0` | **あるかどうかだけ**に使う。位置のマスクは借りで誤る（0x0100 → 0x8080） |
 
 09 と 10 をビットのマスで追った図は、上の「集合とマスク」を開くとあります（左下が 09、右下が 10）。
 
-詳しくは [docs/cases/masks.md](docs/cases/masks.md)。出典は [CPython・glibc・Vigna](docs/sources/sets.md)。
+詳しくは [docs/cases/masks.md](docs/cases/masks.md)。出典は [CPython・glibc・Vigna](docs/sources/sets.md#二値編の実装を確認する箇所)。
 
 </details>
 
 <details>
 <summary><b>符号と桁配置（11〜14）</b>　Gray 符号、Morton 順、ビット反転、抽出と分配</summary>
 
-| 番号 | すること | 式 | 落とし穴 |
+| 例 | すること | 式 | 落とし穴 |
 |---:|---|---|---|
 | 11 | Gray 符号の往復 `gray`・`ungray` | `n XOR (n >> 1)`、復号は 1・2・4 ずらした XOR | 順位が 2 以上離れると保証は無い（0 と 2 は 2 ビット違う） |
 | 12 | Morton 順のキー `morton`・`split` | x を 0x55、y を 0xAA の位置に散らす | キーが連続しても格子で隣とは限らない（3 → 4 は (1,1) → (2,0)） |
@@ -112,21 +112,21 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 <details>
 <summary><b>データ構造（15〜16）</b>　rank と select、ビットボード</summary>
 
-| 番号 | すること | 式 | 落とし穴 |
+| 例 | すること | 式 | 落とし穴 |
 |---:|---|---|---|
 | 15 | 1 の順位と位置 `rank`・`select` | `pop(x & ((1 << i) − 1))`、k 回消してから CTZ | rank は半開区間 [0, i)、select は 0 始まり。SDSL-lite の select は 1 始まり |
 | 16 | 盤面を東へずらす `east` | `(B & 0x7F7F7F7F7F7F7F7F) << 1` | H 列を消さないと次の段の A 列へ回り込む |
 
 15 の rank と select、16 の H 列の扱いを示した図は、上の「符号と桁配置」を開くとあります（下段）。
 
-詳しくは [docs/cases/layout.md](docs/cases/layout.md)。出典は [SDSL-lite・Vigna・Stockfish](docs/sources/sets.md)。
+詳しくは [docs/cases/layout.md](docs/cases/layout.md)。出典は [SDSL-lite・Vigna・Stockfish](docs/sources/sets.md#二値編の実装を確認する箇所)。
 
 </details>
 
 <details>
 <summary><b>回路（17〜18）</b>　桁上げの先読み、桁上がりの無い積と CRC</summary>
 
-| 番号 | すること | 式 | 落とし穴 |
+| 例 | すること | 式 | 落とし穴 |
 |---:|---|---|---|
 | 17 | 並列プレフィックス加算 `add` | `G = GH OR (PH AND GL)`、`P = PH AND PL` を 1 → 2 → 4 → 8 ビットへ | 上位と下位を入れ替えて合成すると誤る |
 | 18 | GF(2) の積と CRC `clmul`・`crc3` | 立っている位置ごとに `a << i` を XOR | 3 × 3 は整数なら 9、GF(2) では 5。CRC の規約が違えば値は比べられない |
@@ -170,8 +170,8 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 
 - テスト: `npm test`（中身は `node --test tests/bits.test.mjs`。依存パッケージは無く、`npm install` は要りません。CI は無いので手元で実行します）。短い幅は全入力を、素朴な計算（文字列の走査、総当たり、直列の CRC レジスタなど）と照合します。32 ビットの 03 と 64 ビットの 16 は、端・2 の累乗・7 の倍数の前後と、固定シード 52 の乱数 4096 件の標本です。
 - C# 版のテスト: `powershell -NoProfile -File tests/Test-BitRadix.ps1`（Windows PowerShell 5.1 の `Add-Type`）か、`dotnet run --project tests/BitRadix.Tests.csproj`（.NET 8 以降）。どちらも [tests/BitRadixTests.cs](tests/BitRadixTests.cs) を使い、JS のテストと同じ全数照合と入力検査を行います（約 1,738 万回の照合）。
-- 図: Claude Design で作図し、PNG に書き出したものです。図の値は `examples/bits.mjs` の実行結果です。図の一覧と作り方は [docs/design/images/README.md](docs/design/images/README.md) にあります。
-- PDF: `node docs/design/work/pdf.mjs` で、README と docs/ の文書を 1 本ずつ PDF にします（pandoc と Google Chrome が要ります）。出力先は `docs/design/work/out/pdf/` で、Git には入れません。1 本だけなら `node docs/design/work/pdf.mjs docs/index.md` のように文書を渡します。
+- 図: 作図スクリプト（`docs/design/work/`）で書き出した PNG です。同じ図を Claude Design のキャンバスにも置いています。図の値は `examples/bits.mjs` の実行結果です。図の一覧と作り方は [docs/design/images/README.md](docs/design/images/README.md) にあります。
+- PDF: `node docs/design/work/pdf.mjs` で、README と docs/ の文書を 1 本ずつ PDF にします（pandoc と Google Chrome が要ります）。出力先は `docs/design/work/out/pdf/` で、Git には入れません。
 
 </details>
 
