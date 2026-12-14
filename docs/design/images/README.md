@@ -33,12 +33,12 @@ node docs/design/work/build.mjs bit BitDivide  # 1 枚だけ
 |---|---|
 | `work/bit.mjs` | 9 枚の図の定義。`examples/bits.mjs` を実行して値を作り、図の文を `assert` で確かめる |
 | `work/lib.mjs` | 図の共通部品（書体、カード）。兄弟リポジトリと同じもの |
-| `work/build.mjs` | 高さを測り、PNG を 2 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/bit/` に書く（どちらも Git には入れない） |
+| `work/build.mjs` | 高さを測り、PNG を 1.5 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/bit/` に書く（どちらも Git には入れない） |
 | `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` の 3 頁（id は bit-logic・bit-cases・bit-checks）に、図の枠を書き足す。頁の割り当ては先頭の PAGES |
 
 ## 図の約束
 
 - 商の色は 0 が灰、1 が青、2 が緑、3 が橙です。太い縦線の左が読む桁（商）、右が落とす桁です。色だけに頼らず、どのマスにも数字を書きます。
 - 図 2・4〜8 の系統の色は、整数の乗除算が青、集合とマスクが緑、ワード内の並列演算が橙、符号と桁配置が紫、データ構造が赤、回路が灰です。
-- 文字は図の幅 1128 px に対して 12 px 以上です。
+- 文字は図の幅 1128 px に対して 16 px 以上です（GitHub の本文幅 830 px で約 12 px）。小さい指定は `bit.mjs` の `page` で 16 px に上げます。
 - 書体は見出しが明朝（Noto Serif JP）、本文がゴシック（BIZ UDP ゴシック）、コードが等幅です。

@@ -56,7 +56,7 @@ for (const [name, fig] of Object.entries(figures)) {
   const body = fig.html.replace('{{H}}', `${h}px`);
   writeFileSync(file, plain(body));
   writeFileSync(join(canvas, `${name}.dc.html`), dc(fig.title, body, h));
-  chrome([`--window-size=1128,${h}`, '--force-device-scale-factor=2', `--screenshot=${join(out, fig.png)}`, pathToFileURL(file).href]);
+  chrome([`--window-size=1128,${h}`, '--force-device-scale-factor=1.5', `--screenshot=${join(out, fig.png)}`, pathToFileURL(file).href]);
   copyFileSync(join(out, fig.png), join(images, fig.png));
   sizes[name] = { h: +h, title: fig.title, png: fig.png };
   console.log(name, h, fig.png);
