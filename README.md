@@ -157,4 +157,4 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 
 ## ライセンス
 
-まだ決めていません（`LICENSE` ファイルはありません）。
+[MIT License](LICENSE)
