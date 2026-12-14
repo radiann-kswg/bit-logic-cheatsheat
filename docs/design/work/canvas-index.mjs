@@ -13,7 +13,7 @@ const index = JSON.parse(readFileSync(src, 'utf8'));
 
 // 枠の名前（キャンバスの枠の上に出る）。README の順に横へ並べる
 const titles = { BitDivide: '4 ビットを 5 で割る', BitMap: 'ビット演算の 6 系統 18 例', BitRadix: '十進の 5 で割る、2〜7 進' };
-const PAGE = 'bit', W = 1128, GAP_X = 80;
+const PAGE = 'bit-logic', W = 1128, GAP_X = 80;
 if (!index.pages.some(p => p.id === PAGE)) index.pages.push({ id: PAGE, name: 'bit-logic-cheatsheat' });
 Object.keys(titles).forEach((n, i) => {
   if (!sizes[n]) throw new Error(`sizes.json に ${n} が無い。先に node build.mjs bit`);

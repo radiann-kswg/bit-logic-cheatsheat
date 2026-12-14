@@ -1,6 +1,6 @@
 # 閲覧用の図
 
-README の図です。作図スクリプトで HTML を組み立て、PNG に書き出しました。同じ図を Claude Design のキャンバスにも置いています。
+README の図です。作図スクリプトで HTML を組み立て、PNG に書き出しました。同じ図を Claude Design のキャンバス「[bit-logic-cheatsheat README 図解](https://claude.ai/artifact/VGhZQr1KgdCFt7z9okWiAk)」の頁「bit-logic-cheatsheat」にも置いています。
 
 - 正本ではありません。内容の正本は下の表の「対応する箇所」です。食い違ったら正本を正とし、図を直します。
 - 図の中の値と例は、作図時に `examples/bits.mjs` を実行して得た値です。図に書いた言い切りの文（「0〜15 の全入力で一致する」「7n >> 5 は n = 14 で外れる」「k は全入力で商が合う最小の桁数」など）は、作図スクリプトの `assert` で確かめています。確かめに失敗すると図は書き出されません。
@@ -28,7 +28,7 @@ node docs/design/work/build.mjs bit BitDivide  # 1 枚だけ
 | `work/bit.mjs` | 3 枚の図の定義。`examples/bits.mjs` を実行して値を作り、図の文を `assert` で確かめる |
 | `work/lib.mjs` | 図の共通部品（書体、カード）。兄弟リポジトリと同じもの |
 | `work/build.mjs` | 高さを測り、PNG を 2 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/bit/` に書く（どちらも Git には入れない） |
-| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、頁「bit-logic-cheatsheat」と 3 枚の枠を書き足す |
+| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` の頁「bit-logic-cheatsheat」（id は bit-logic）に、3 枚の枠を書き足す |
 
 ## 図の約束
 
