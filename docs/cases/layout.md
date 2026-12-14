@@ -1,0 +1,59 @@
+# 11–16　符号・桁配置・索引と盤面
+
+[一覧](../index.md) · [再現コード](../../examples/bits.mjs) · [差分テスト](../../tests/bits.test.mjs)
+
+全例の出典確認日　2026-12-14（JST）。コードは本調査の独立例。入力は符号なし整数、右シフトはゼロ埋め、整数除算は切り捨て。対象 ISA による速度差は未測定。
+
+<a id="case-11"></a>
+
+## 11　隣り合う位置を1ビットの変化で表す `gray` / `ungray`
+
+8ビットの位置 n を `g=n XOR (n >> 1)` に写す。7→8 は二進で 00000111→00001000 だが、Gray では 00000100→00001100。復号は g に対し右へ 1,2,4 ビットずらした自分自身との XOR を順にとる。変換表が要らず、両端 255→0 も1ビット変化でつながる。
+
+順位が離れれば保証はなく、0 と 2 は 0 と 3 に写り2ビット変わる。符号語の数値を直接増やしても次の位置にはならない。
+
+[Gray の特許 図2・2Aと図3](https://patents.google.com/patent/US2632058A/en) は装置の開示。[SymPy 1.14.0 の `bin_to_gray` と `gray_to_bin`](https://github.com/sympy/sympy/blob/sympy-1.14.0/sympy/combinatorics/graycode.py#L336-L381) は文字列で往復する。
+
+<a id="case-12"></a>
+
+## 12　座標を Morton 順のキーにする `morton` / `split`
+
+4ビットずつの座標 (x,y) を8ビットにまとめる。x を下から偶数位置、y を奇数位置に散らして OR をとる。マスクは 0x55 と 0xAA。(3,2) は 00001101₂ = 13。逆は同じマスクで抽出する。
+
+行優先の `16y+x` に比べ配置の手間は増えるが、上位の桁対を固定すれば正方形の区画ごとにキーが連続する。キー 3→4 は (1,1)→(2,0) で、上下左右に隣接する保証はない。16 以上の座標は拒否する。
+
+[libmorton v0.2.12 の `m2D_e_BMI` と `m2D_d_BMI`](https://github.com/Forceflow/libmorton/blob/v0.2.12/include/libmorton/morton_BMI.h#L9-L38) は二進の実装例。[多値への一般化と書誌上の限界](../sources/codes.md) も参照。
+
+<a id="case-13"></a>
+
+## 13　ビットの向きを入れ替える `reverse`
+
+1バイトを逆順のビット配置に変換する。各段で `((x & m) << d) OR ((x >> d) & m)` とし、(d,m) を (1,0x55)、(2,0x33)、(4,0x0F) とする。0x16（00010110₂）は 0x68 になる。
+
+8回の逐次取り出しを3段の交換にまとめる。先頭の0を詰めてから反転すると結果が変わる。複数バイトの語ではバイト内反転とバイト順反転を分ける。[Anderson, Reverse an N-bit quantity in parallel](https://graphics.stanford.edu/~seander/bithacks.html#ReverseParallel) と [RISC-V の `brev8`・`rev8`](https://docs.riscv.org/reference/isa/v20260120/unpriv/b-st-ext.html) を参照。前者の命令だけでは語全体のバイト順は変わらない。
+
+<a id="case-14"></a>
+
+## 14　まばらなフラグをまとめる `gather` / `scatter`
+
+8ビットのマスク m の1を下から順に取り出し、対応する x のビットを下位へ詰める。逆方向は詰めたビットを同順に配る。m=0x36 は位置 1,2,4,5 を選び、0xAA の抽出結果は9、再配置すると 0x22。
+
+`scatter(gather(x,m),m)=x & m`。マスク外の情報は失う。マスク0ではどちらも0。ループは全位置を走査する代わりに選択数だけ反復する。[Clang の BMI2 ヘッダー `_pext_u32`・`_pdep_u32`](https://github.com/llvm/llvm-project/blob/main/clang/lib/Headers/bmi2intrin.h) は x86 の PEXT・PDEP に対応し、[libmorton](https://github.com/Forceflow/libmorton/blob/v0.2.12/include/libmorton/morton_BMI.h#L9-L38) が座標に利用する。
+
+<a id="case-15"></a>
+
+## 15　立っているビットの順位と位置を引く `rank` / `select`
+
+最下位を位置0とする。8ビットの x に対して `rank(x,i)=pop(x & ((1<<i)−1))` は区間 [0,i) の1の個数。select は最下位の1を k 回消した後の CTZ。0xB4 の位置列は 2,4,5,7 なので rank(5)=2、select(2)=5。
+
+i は 0〜8。幅と同じだけ左シフトできない環境では i=8 を別処理する。k は0始まりで、該当なしは −1。短い語では索引が不要だが、大きな k では反復が増える。
+
+[Vigna §§3,5](https://vigna.di.unimi.it/ftp/papers/Broadword.pdf) はブロックの小計や語内並列選択を扱う。実装例は SDSL-lite の [`rank_support_v::rank`](https://github.com/simongog/sdsl-lite/blob/master/include/sdsl/rank_support_v.hpp) と [`select_support_mcl::select`](https://github.com/simongog/sdsl-lite/blob/master/include/sdsl/select_support_mcl.hpp)。後者の引数は1始まり。
+
+<a id="case-16"></a>
+
+## 16　盤面の駒をまとめて東へ移す `east`
+
+8×8 の各マスに1ビットを割り当て、A1 を bit 0、H1 を bit 7、A2 を bit 8 とする。64ビットの集合 B に対して `(B & 0x7F7F7F7F7F7F7F7F) << 1`。0x81 の A1 と H1 は、東隣の盤内集合としては B1（0x02）だけになる。
+
+マスごとの座標検査を1回のマスクとシフトにまとめる。H 列を残せば H1 が A2 に回り込む。移動先の占有やルールは判定しない。[Stockfish `FileHBB` と `shift` の EAST 分岐](https://github.com/official-stockfish/Stockfish/blob/master/src/bitboard.h) で使われている。
