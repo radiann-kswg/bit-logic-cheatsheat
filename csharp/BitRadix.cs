@@ -4,6 +4,7 @@
 namespace RadianN.Cheatsheat
 {
     using System;
+    using System.Collections.Generic;
     using System.Numerics;
 
     /// <summary>Pixels の結果。上限で止めた和と、中点を上に丸めた平均。</summary>
@@ -173,6 +174,40 @@ namespace RadianN.Cheatsheat
         public static SplitResult Split(BigInteger z)
         {
             return new SplitResult(Gather(z, 0x55), Gather(z, 0xaa));
+        }
+
+        /// <summary>各軸 4 ビットの閉長方形に含まれるキーを、昇順の連続区間 [先頭, 末尾] にまとめる。</summary>
+        public static BigInteger[][] MortonRanges(BigInteger x0, BigInteger y0, BigInteger x1, BigInteger y1)
+        {
+            Unsigned(x0, "x0", 4); Unsigned(y0, "y0", 4);
+            Unsigned(x1, "x1", 4); Unsigned(y1, "y1", 4);
+            if (x0 > x1 || y0 > y1) throw new ArgumentOutOfRangeException("rectangle");
+
+            var ranges = new List<BigInteger[]>();
+            VisitMorton(ranges, x0, y0, x1, y1, 0, 0, 16, 0);
+            return ranges.ToArray();
+        }
+
+        private static void VisitMorton(List<BigInteger[]> ranges,
+            BigInteger x0, BigInteger y0, BigInteger x1, BigInteger y1,
+            BigInteger x, BigInteger y, BigInteger size, BigInteger first)
+        {
+            if (x0 <= x && x + size - 1 <= x1 && y0 <= y && y + size - 1 <= y1)
+            {
+                BigInteger last = first + size * size - 1;
+                BigInteger[] prev = ranges.Count == 0 ? null : ranges[ranges.Count - 1];
+                if (prev != null && prev[1] + 1 == first) prev[1] = last;
+                else ranges.Add(new[] { first, last });
+                return;
+            }
+            // 交わる子区画だけを、次の桁対 (j, i) の順にたどる。
+            BigInteger step = size / 2;
+            BigInteger i0 = BigInteger.Max(0, x0 - x) / step;
+            BigInteger j0 = BigInteger.Max(0, y0 - y) / step;
+            for (BigInteger j = j0; j < 2 && y + j * step <= y1; j++)
+                for (BigInteger i = i0; i < 2 && x + i * step <= x1; i++)
+                    VisitMorton(ranges, x0, y0, x1, y1, x + i * step, y + j * step,
+                        step, first + (j * 2 + i) * step * step);
         }
 
         // 区間 [0, i) の 1 の個数。i は 0〜8。

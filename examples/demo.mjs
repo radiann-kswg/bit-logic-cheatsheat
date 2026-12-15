@@ -16,6 +16,12 @@ console.log('09  1の個数', bit.pop(0xb4n));
 console.log('10  区切り', bit.hasByte(0x412cn, 0x2cn));
 console.log('11  Gray と復号', bit.gray(7n), bit.ungray(4n));
 console.log('12  Morton と復元', bit.morton(3n, 2n), bit.split(13n));
+const ranges = bit.mortonRanges(1n, 1n, 2n, 2n);
+const span = ranges.at(-1)[1] - ranges[0][0] + 1n;
+console.log('    Morton 2×2', ranges.map(([lo]) => lo.toString(2).padStart(4, '0')).join(' → '));
+console.log(`    十進 ${ranges.map(([lo]) => lo).join(' → ')}　両端込み ${span} 個、範囲内 4 個、範囲外 ${span - 4n} 個`);
+// 図9は y が最下位。原図の x と y を交換する。
+console.log('    図9 の長方形', bit.mortonRanges(5n, 3n, 10n, 5n).map(([lo, hi]) => `[${lo},${hi}]`).join(' '));
 console.log('13  反転', bit.reverse(0x16n).toString(16));
 console.log('14  抽出と配置', bit.gather(0xaan, 0x36n), bit.scatter(9n, 0x36n));
 console.log('15  rank, select', bit.rank(0xb4n, 5n), bit.select(0xb4n, 2n));

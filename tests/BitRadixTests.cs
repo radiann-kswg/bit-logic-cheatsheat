@@ -42,6 +42,21 @@ namespace RadianN.Cheatsheat
 
         static BigInteger Weight(BigInteger x) { return Binary(x).Count(c => c == '1'); }
 
+        static void CheckRectangle(SplitResult[] points, BigInteger x0, BigInteger y0, BigInteger x1, BigInteger y1)
+        {
+            var hits = points.Select(p => x0 <= p.X && p.X <= x1 && y0 <= p.Y && p.Y <= y1).ToArray();
+            var ranges = Bits.MortonRanges(x0, y0, x1, y1);
+            int count = 0;
+            for (int z = 0; z < hits.Length; z++)
+            {
+                if (!hits[z]) continue;
+                int first = z;
+                while (z + 1 < hits.Length && hits[z + 1]) z++;
+                Truth(ranges[count++].SequenceEqual(new BigInteger[] { first, z }), "Morton range");
+            }
+            Equal(ranges.Length, count, "Morton range count");
+        }
+
         // 端・2 の累乗・7 の倍数の前後と、固定シードの乱数 4096 件。tests/bits.test.mjs の samples と同じ列
         static IEnumerable<BigInteger> Samples(int width)
         {
@@ -134,6 +149,15 @@ namespace RadianN.Cheatsheat
                     Equal(Bits.Split(z).X, x, "Split x");
                     Equal(Bits.Split(z).Y, y, "Split y");
                 }
+            // 12　図9は最下位が y なので、座標を交換する。
+            Truth(Bits.Split(58).X == 4 && Bits.Split(58).Y == 7, "Fig. 9 record");
+            Truth(Bits.MortonRanges(5, 3, 10, 5).SelectMany(pair => pair).SequenceEqual(
+                new BigInteger[] { 27, 27, 30, 31, 49, 49, 51, 55, 74, 75, 78, 78, 96, 100, 102, 102 }), "Fig. 9 ranges");
+            var points = Enumerable.Range(0, 256).Select(z => Bits.Split(z)).ToArray();
+            var ends = Enumerable.Range(0, 16);
+            foreach (BigInteger x0 in ends) foreach (BigInteger x1 in ends) if (x0 <= x1)
+                foreach (BigInteger y0 in ends) foreach (BigInteger y1 in ends) if (y0 <= y1)
+                    CheckRectangle(points, x0, y0, x1, y1);
             // 14
             for (BigInteger mask = 0; mask < 256; mask++)
                 for (BigInteger x = 0; x < 256; x++)
@@ -187,6 +211,11 @@ namespace RadianN.Cheatsheat
             Throws(() => Bits.Gather(256, 1), "Gather(256, 1)"); Throws(() => Bits.Gather(1, 256), "Gather(1, 256)");
             Throws(() => Bits.Scatter(256, 1), "Scatter(256, 1)"); Throws(() => Bits.Scatter(1, 256), "Scatter(1, 256)");
             Throws(() => Bits.Morton(16, 0), "Morton(16, 0)"); Throws(() => Bits.Morton(0, 16), "Morton(0, 16)"); Throws(() => Bits.Split(256), "Split(256)");
+            Throws(() => Bits.MortonRanges(-1, 0, 0, 0), "negative");
+            Throws(() => Bits.MortonRanges(0, 0, 16, 0), "x width");
+            Throws(() => Bits.MortonRanges(0, 0, 0, 16), "y width");
+            Throws(() => Bits.MortonRanges(1, 0, 0, 0), "x reversed");
+            Throws(() => Bits.MortonRanges(0, 1, 0, 0), "y reversed");
             Throws(() => Bits.Rank(256, 0), "Rank(256, 0)"); Throws(() => Bits.Rank(0, 9), "Rank(0, 9)"); Throws(() => Bits.Rank(0, -1), "Rank(0, -1)");
             Throws(() => Bits.Select(256, 0), "Select(256, 0)"); Throws(() => Bits.Select(0, -1), "Select(0, -1)");
             Throws(() => Bits.East(BigInteger.One << 64), "East(2^64)"); Throws(() => Bits.East(-1), "East(-1)");

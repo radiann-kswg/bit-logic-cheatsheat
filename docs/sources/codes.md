@@ -45,6 +45,8 @@ yᵢ = floor(z / b^(2i+1)) mod b
 
 **確認した二値実装**　[libmorton v0.2.12 の `morton2D_64_encode` と `morton2D_64_decode`](https://github.com/Forceflow/libmorton/blob/v0.2.12/include/libmorton/morton.h#L23-L98) はコンパイル条件で処理を選ぶ。[同版の `m2D_e_BMI` と `m2D_d_BMI`](https://github.com/Forceflow/libmorton/blob/v0.2.12/include/libmorton/morton_BMI.h#L9-L38) は `0x5555555555555555` と `0xAAAAAAAAAAAAAAAA` をマスクとして、BMI2 の PDEP で分配し PEXT で抽出する。各32ビットの座標を64ビットに収める例で、マスクに入り切らない上位ビットは戻らない。通常の64ビット版のフォールバックは表引き。実機での命令選択や処理速度は未測定。
 
+**範囲検索**　[二進の探索木で範囲外のキーを除く例](tropf-herzog.md) と、[区画を分割して 2〜7 進で同じ配置を比べた例](../radix.md#morton-range) を参照。
+
 ## A　桁上げを先読みする加算器
 
 **一般基数の原典**　Arnold Weinberger、[米国特許 US3983382A](https://patents.google.com/patent/US3983382A/en)。[原本の第7〜8欄、式 (12) の直後](https://patentimages.storage.googleapis.com/3d/44/07/bb0f6c5a8d8abb/US3983382.pdf#page=14) と [第9欄冒頭](https://patentimages.storage.googleapis.com/3d/44/07/bb0f6c5a8d8abb/US3983382.pdf#page=15) で、基数 `r ≥ 2` の出力キャリーを展開した式を目視した。式 (12) 自体は全桁ゼロの検出用である。[図9](https://patentimages.storage.googleapis.com/3d/44/07/bb0f6c5a8d8abb/US3983382.pdf#page=6) は先行技術の図であり、先読みへの入力が `s ≥ r` と `s ≥ r−1` であることも目視した。

@@ -12,7 +12,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..', '..');
 const REPO = 'https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/';
 const docs = ['README.md', 'docs/index.md', 'docs/radix.md', ...['arithmetic', 'masks', 'layout', 'circuits'].map(f => `docs/cases/${f}.md`),
-  ...['arith', 'sets', 'codes'].map(f => `docs/sources/${f}.md`), 'docs/issue-drafts/high-digits-division-radix-3-to-7.md', 'docs/design/images/README.md'];
+  ...['arith', 'sets', 'codes', 'tropf-herzog'].map(f => `docs/sources/${f}.md`), 'docs/issue-drafts/high-digits-division-radix-3-to-7.md', 'docs/design/images/README.md'];
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const localPandoc = join(process.env.LOCALAPPDATA ?? '', 'Pandoc', 'pandoc.exe');
 const PANDOC = process.env.PANDOC ?? (existsSync(localPandoc) ? localPandoc : 'pandoc');

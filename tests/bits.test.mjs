@@ -116,6 +116,31 @@ test('11–13 Gray は反射表・閉路、Morton は座標、反転は文字列
   }
 });
 
+test('12 Morton の区間を図9と 16×16 格子の全長方形で照合', () => {
+  // 原図は最下位が y なので、座標を交換する。
+  assert.deepEqual(bit.split(58n), [4n, 7n]);
+  assert.deepEqual(bit.mortonRanges(5n, 3n, 10n, 5n),
+    [[27n, 27n], [30n, 31n], [49n, 49n], [51n, 55n],
+     [74n, 75n], [78n, 78n], [96n, 100n], [102n, 102n]]);
+
+  const points = Array.from({ length: 256 }, (_, z) => bit.split(BigInt(z)));
+  function check(x0, y0, x1, y1) {
+    const hits = points.map(([x, y]) => x0 <= x && x <= x1 && y0 <= y && y <= y1);
+    const expected = [];
+    for (let z = 0; z < hits.length; z++) {
+      if (!hits[z]) continue;
+      const first = z;
+      while (hits[z + 1]) z++;
+      expected.push([BigInt(first), BigInt(z)]);
+    }
+    assert.deepEqual(bit.mortonRanges(x0, y0, x1, y1), expected);
+  }
+  const ends = Array.from({ length: 16 }, (_, i) => BigInt(i));
+  for (const x0 of ends) for (const x1 of ends) if (x0 <= x1) {
+    for (const y0 of ends) for (const y1 of ends) if (y0 <= y1) check(x0, y0, x1, y1);
+  }
+});
+
 test('14 全マスク、全入力で抽出と配置を照合', () => {
   for (let mask = 0n; mask < 256n; mask++) for (let x = 0n; x < 256n; x++) {
     const expected = [...binary(x)].filter((_, i) => binary(mask)[i] === '1').join('');
@@ -167,6 +192,8 @@ test('入力検査 全関数が幅の外・負・BigInt 以外を RangeError に
     next: [[256n], [3]], hasByte: [[1n << 16n, 0n], [0n, 256n], [0n, 3]], gray: [[256n], [-1n], [3]], ungray: [[256n], [3]],
     reverse: [[256n], [3]], gather: [[256n, 1n], [1n, 256n], [1n, 3]], scatter: [[256n, 1n], [1n, 256n], [3, 1n]],
     morton: [[16n, 0n], [0n, 16n], [0n, 3]], split: [[256n], [-1n], [3]],
+    mortonRanges: [[-1n, 0n, 0n, 0n], [0n, 0, 1n, 1n], [0n, 0n, 16n, 0n], [0n, 0n, 0n, 16n],
+                   [1n, 0n, 0n, 0n], [0n, 1n, 0n, 0n]],
     rank: [[256n, 0n], [0n, 9n], [0n, -1n], [0n, 3], [3, 0n]], select: [[256n, 0n], [0n, -1n], [0n, 3], [3, 0n]],
     east: [[1n << 64n], [-1n], [3]], add: [[256n, 0n, 0n], [0n, 256n, 0n], [0n, 0n, 2n], [0n, 0n, 1]],
     clmul: [[256n, 1n], [1n, 256n], [3, 1n]], crc3: [[256n], [-1n], [3]],

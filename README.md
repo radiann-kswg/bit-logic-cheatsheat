@@ -23,7 +23,7 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 
 計算はすべて BigInt です（出力の末尾の `n` は BigInt の印）。幅を外れた入力は `RangeError` になります。npm のパッケージではなく、読むための独立した例です。
 
-同じ 23 関数の C# 版を [csharp/BitRadix.cs](csharp/BitRadix.cs)（`RadianN.Cheatsheat.BitRadix`、値は `System.Numerics.BigInteger`）に置きました。Unity・.NET・Windows PowerShell 5.1 の `Add-Type` のどれでも通る C# 5 で書いた見本で、パッケージにはしていません。名前は JS の先頭を大文字にしたもの（`div5` → `Div5`）で、幅を外れた入力は `ArgumentOutOfRangeException` になります。
+同じ 24 関数の C# 版を [csharp/BitRadix.cs](csharp/BitRadix.cs)（`RadianN.Cheatsheat.BitRadix`、値は `System.Numerics.BigInteger`）に置きました。Unity・.NET・Windows PowerShell 5.1 の `Add-Type` のどれでも通る C# 5 で書いた見本で、パッケージにはしていません。名前は JS の先頭を大文字にしたもの（`div5` → `Div5`）で、幅を外れた入力は `ArgumentOutOfRangeException` になります。
 
 ## 4 ビットを 5 で割る
 
@@ -41,7 +41,7 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 | 目的に合う手法と、使える幅を探す | [二値の 6 系統 18 例](docs/index.md) |
 | 同じ手法を 3〜7 進に移す | [5 基数 × 6 系統の比較と照合件数](docs/radix.md) |
 | 乗数・積の幅・切り出し位置を確かめる | [商を読む条件と余りまで求める条件](docs/sources/arith.md#商を読む条件と余りまで求める条件) |
-| 出典の該当箇所を調べる | [整数の乗除算の原典](docs/sources/arith.md) · [多重集合・ワード内比較・rank / select](docs/sources/sets.md) · [反射 Gray 符号・Morton 順序・桁上げ先読み](docs/sources/codes.md) |
+| 出典の該当箇所を調べる | [整数の乗除算の原典](docs/sources/arith.md) · [多重集合・ワード内比較・rank / select](docs/sources/sets.md) · [反射 Gray 符号・Morton 順序・桁上げ先読み](docs/sources/codes.md) · [Morton 順の範囲検索](docs/sources/tropf-herzog.md) |
 
 ## 詳しく
 
@@ -99,11 +99,13 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 | 例 | すること | 式 | 落とし穴 |
 |---:|---|---|---|
 | 11 | Gray 符号の往復 `gray`・`ungray` | `n XOR (n >> 1)`、復号は 1・2・4 ずらした XOR | 順位が 2 以上離れると保証は無い（0 と 2 は 2 ビット違う） |
-| 12 | Morton 順のキー `morton`・`split` | x を 0x55、y を 0xAA の位置に散らす | キーが連続しても格子で隣とは限らない（3 → 4 は (1,1) → (2,0)） |
+| 12 | Morton 順のキーと範囲検索 `morton`・`split`・`mortonRanges` | x を 0x55、y を 0xAA の位置に散らす | キーが連続しても格子で隣とは限らない（3 → 4 は (1,1) → (2,0)） |
 | 13 | ビット反転 `reverse` | (1, 0x55)・(2, 0x33)・(4, 0x0F) の 3 段で交換 | 先頭の 0 も幅に含める |
 | 14 | 抽出と分配 `gather`・`scatter` | マスクの 1 を下から順に詰める・配る | マスクの外の情報は戻らない |
 
 ![11〜16 の例。二進と Gray 符号の変化するビット、4×4 の格子の Morton 順、3 段のビット反転、マスクによる抽出と分配、rank と select、盤面を東へずらすときの H 列の扱い](docs/design/images/layout.png)
+
+[長方形の範囲検索](docs/cases/layout.md#case-12) では、x と y がともに 1〜2 の 4 マスを選ぶと、3〜12 の 10 個のうち 6 個が範囲外です。残る番号は 3、6、9、12 です。[Tropf・Herzog の図9](docs/sources/tropf-herzog.md) も同じ関数で確かめられます。
 
 詳しくは [docs/cases/layout.md](docs/cases/layout.md)。出典は [Gray の特許・SymPy・libmorton・Clang の BMI2](docs/sources/codes.md)。
 
@@ -138,12 +140,13 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 </details>
 
 <details>
-<summary><b>3〜7 進との比較</b>　同じ「上位を読む」割り算と、5 基数 × 6 系統</summary>
+<summary><b>3〜7 進との比較</b>　同じ「上位を読む」割り算、Morton 順の範囲検索、5 基数 × 6 系統</summary>
 
 ![十進の 5 で割る、2〜7 進の比較。各基数の入力桁数、乗数、落とす桁数と、n = 4 と n = 5 の積をその基数の桁で並べ、上位の桁が商 0 から 1 に変わることを示す](docs/design/images/radix.png)
 
 - 各基数で乗数 x = ⌈bᵏ / 5⌉ を掛け、下位 k 桁を落とします。5 進だけは 5 が基数そのものなので、乗数 1 で 1 桁落とすだけです。2 進と 4 進は 2⁶ = 4³ なので、同じ乗数 13 を使います。
-- 6 系統それぞれの 3〜7 進版と、原典の到達点（実装・報告・案・式・推定の別）は [docs/radix.md](docs/radix.md) にあります。全デモは二値の CPU で動く JavaScript で、3〜7 値の物理信号で動かしたものではありません。
+- [地図の 4 マスを Morton 順で探す例](docs/radix.md#morton-range)では、三進の区画の角をまたぐと、両隅の番号の間に範囲外の 25 個が入ります。
+- 6 系統それぞれの 3〜7 進版と、原典の到達点（実装・報告・案・式・推定の別）は [docs/radix.md](docs/radix.md) にあります。全デモは二値の CPU で動く JavaScript と C# で、3〜7 値の物理信号で動かしたものではありません。
 - 各基数で同じ割り算を検証する作業は、[Issue の下書き](docs/issue-drafts/high-digits-division-radix-3-to-7.md) にまとめました（まだ起票していません）。
 
 </details>
@@ -153,7 +156,7 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 
 ![この調査の文書の読み方。README と docs/index.md から cases/ の 4 文書、sources/ の 3 文書へたどる流れと、radix.md・Issue の原稿、根拠の種類、確かめていないこと](docs/design/images/docs.png)
 
-- 出典は 2026-12-14 に確かめました。公開されている実装（コンパイラ・ライブラリ・命令セット）、論文や特許の提案、ここで作った例を分けて書いています。
+- 範囲検索の出典は 2026-12-15 に、ほかの出典は 2026-12-14 に確かめました。公開されている実装（コンパイラ・ライブラリ・命令セット）、論文や特許の提案、ここで作った例を分けて書いています。
 - 確かめていないこと:
   - 実機での回路の動作と処理速度。SN74284 の Y7:Y6 から商を読む案（01）は資料から組み立てた実験案です。
   - 08 の式を使う製品。
@@ -169,8 +172,8 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 ![確かめ方。JavaScript と C# の実装を同じ表で照合し、図と PDF を書き出す流れと、例ごとの入力の幅、照合の件数、全数か標本か、照合の相手](docs/design/images/checks.png)
 
 - テスト: `npm test`（中身は `node --test tests/bits.test.mjs`。依存パッケージは無く、`npm install` は要りません。CI は無いので手元で実行します）。短い幅は全入力を、素朴な計算（文字列の走査、総当たり、直列の CRC レジスタなど）と照合します。32 ビットの 03 と 64 ビットの 16 は、端・2 の累乗・7 の倍数の前後と、固定シード 52 の乱数 4096 件の標本です。
-- C# 版のテスト: `powershell -NoProfile -File tests/Test-BitRadix.ps1`（Windows PowerShell 5.1 の `Add-Type`）か、`dotnet run --project tests/BitRadix.Tests.csproj`（.NET 8 以降）。どちらも [tests/BitRadixTests.cs](tests/BitRadixTests.cs) を使い、JS のテストと同じ全数照合と入力検査を行います（約 1,738 万回の照合）。
-- 図: 作図スクリプト（`docs/design/work/`）で書き出した PNG です。同じ図を Claude Design のキャンバスにも置いています。図の値は `examples/bits.mjs` の実行結果です。図の一覧と作り方は [docs/design/images/README.md](docs/design/images/README.md) にあります。
+- C# 版のテスト: `powershell -NoProfile -File tests/Test-BitRadix.ps1`（Windows PowerShell 5.1 の `Add-Type`）か、`dotnet run --project tests/BitRadix.Tests.csproj`（.NET 8 以降）。どちらも [tests/BitRadixTests.cs](tests/BitRadixTests.cs) を使い、JS のテストと同じ全数照合と入力検査を行います（約 1,757 万回の照合）。
+- 図: 作図スクリプト（`docs/design/work/`）で書き出した PNG です。同じ図を Claude Design のキャンバスにも置いています。図の値は `examples/bits.mjs` の実行結果です。図の一覧と作り方は [docs/design/images/README.md](docs/design/images/README.md) にあります。文書の読み方とテストの図は範囲検索の追加前のものです。現在の照合範囲は [一覧](docs/index.md#検証範囲) を参照してください。
 - PDF: `node docs/design/work/pdf.mjs` で、README と docs/ の文書を 1 本ずつ PDF にします（pandoc と Google Chrome が要ります）。出力先は `docs/design/work/out/pdf/` で、Git には入れません。
 
 </details>
