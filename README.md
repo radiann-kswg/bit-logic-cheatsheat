@@ -103,7 +103,7 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 | 13 | ビット反転 `reverse` | (1, 0x55)・(2, 0x33)・(4, 0x0F) の 3 段で交換 | 先頭の 0 も幅に含める |
 | 14 | 抽出と分配 `gather`・`scatter` | マスクの 1 を下から順に詰める・配る | マスクの外の情報は戻らない |
 
-![11〜16 の例。二進と Gray 符号の変化するビット、4×4 の格子の Morton 順、3 段のビット反転、マスクによる抽出と分配、rank と select、盤面を東へずらすときの H 列の扱い](docs/design/images/layout.png)
+![11〜16 の例。二進と Gray 符号の変化するビット、4×4 の格子の Morton 順と長方形の範囲検索（x と y が 1〜2 の 4 マスは 3・6・9・12、間の 6 個は範囲外）、3 段のビット反転、マスクによる抽出と分配、rank と select、盤面を東へずらすときの H 列の扱い](docs/design/images/layout.png)
 
 [長方形の範囲検索](docs/cases/layout.md#case-12) では、x と y がともに 1〜2 の 4 マスを選ぶと、3〜12 の 10 個のうち 6 個が範囲外です。残る番号は 3、6、9、12 です。[Tropf・Herzog の図9](docs/sources/tropf-herzog.md) も同じ関数で確かめられます。
 
@@ -154,7 +154,7 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 <details>
 <summary><b>出典と確かめた範囲</b>　実装・論文・特許の区別、未確認の点</summary>
 
-![この調査の文書の読み方。README と docs/index.md から cases/ の 4 文書、sources/ の 3 文書へたどる流れと、radix.md・Issue の原稿、根拠の種類、確かめていないこと](docs/design/images/docs.png)
+![この調査の文書の読み方。README と docs/index.md から cases/ の 4 文書、sources/ の 4 文書へたどる流れと、radix.md・Issue の原稿、根拠の種類、確かめていないこと](docs/design/images/docs.png)
 
 - 範囲検索の出典は 2026-12-15 に、ほかの出典は 2026-12-14 に確かめました。公開されている実装（コンパイラ・ライブラリ・命令セット）、論文や特許の提案、ここで作った例を分けて書いています。
 - 確かめていないこと:
@@ -173,7 +173,7 @@ morton(3n, 2n);    // 13n: x を偶数位置、y を奇数位置に散らす
 
 - テスト: `npm test`（中身は `node --test tests/bits.test.mjs`。依存パッケージは無く、`npm install` は要りません。CI は無いので手元で実行します）。短い幅は全入力を、素朴な計算（文字列の走査、総当たり、直列の CRC レジスタなど）と照合します。32 ビットの 03 と 64 ビットの 16 は、端・2 の累乗・7 の倍数の前後と、固定シード 52 の乱数 4096 件の標本です。
 - C# 版のテスト: `powershell -NoProfile -File tests/Test-BitRadix.ps1`（Windows PowerShell 5.1 の `Add-Type`）か、`dotnet run --project tests/BitRadix.Tests.csproj`（.NET 8 以降）。どちらも [tests/BitRadixTests.cs](tests/BitRadixTests.cs) を使い、JS のテストと同じ全数照合と入力検査を行います（約 1,757 万回の照合）。
-- 図: 作図スクリプト（`docs/design/work/`）で書き出した PNG です。同じ図を Claude Design のキャンバスにも置いています。図の値は `examples/bits.mjs` の実行結果です。図の一覧と作り方は [docs/design/images/README.md](docs/design/images/README.md) にあります。文書の読み方とテストの図は範囲検索の追加前のものです。現在の照合範囲は [一覧](docs/index.md#検証範囲) を参照してください。
+- 図: 作図スクリプト（`docs/design/work/`）で書き出した PNG です。同じ図を Claude Design のキャンバスにも置いています。図の値は `examples/bits.mjs` の実行結果です。図の一覧と作り方は [docs/design/images/README.md](docs/design/images/README.md) にあります。
 - PDF: `node docs/design/work/pdf.mjs` で、README と docs/ の文書を 1 本ずつ PDF にします（pandoc と Google Chrome が要ります）。出力先は `docs/design/work/out/pdf/` で、Git には入れません。
 
 </details>

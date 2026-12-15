@@ -2,6 +2,8 @@
 // 図に書く値と例は examples/bits.mjs を実行して作り、言い切る文は assert で確かめる
 import assert from 'node:assert/strict';
 import * as bit from '../../../examples/bits.mjs';
+// 3〜7 進の範囲検索は兄弟リポジトリ（同じ MultiValuedLogic/ の下）の cheatsheat を実行して数える
+const SIBS = await Promise.all(['trit', 'quadit', 'quint', 'sext', 'sept'].map(n => import(new URL(`../../../../${n}-logic/cheatsheat/examples/radix.mjs`, import.meta.url))));
 import { SANS, MONO, INK, SUB, PANEL, RULE, serifH, note, small, col, row, card, page as libPage } from './lib.mjs';
 // 図の文字は 16px 以上（GitHub の表示幅 830px で約 12px）。小さく指定した文字はここで 16px に上げる
 const page = o => libPage(o).replace(/font-size: (\d+(?:\.\d+)?)px/g, (m, n) => +n < 16 ? 'font-size: 16px' : m);
@@ -268,23 +270,56 @@ function layoutFig() {
     [5n, 6n, 7n, 8n, 9n].map((n, i, a) => grow(n, i ? a[i - 1] : null)).join('') +
     say('下位 4 ビットだけ描いた。二進では 7 → 8 で 4 ビット変わるが、Gray では全 256 個の隣どうし（255 → 0 も）で 1 ビットだけ。'));
   // 12
+  const R12 = bit.mortonRanges(1n, 1n, 2n, 2n).map(([p, q]) => [Number(p), Number(q)]);
+  assert.deepEqual(R12, [[3, 3], [6, 6], [9, 9], [12, 12]]);
+  const rin = new Set(R12.map(([p]) => p)), rlo = R12[0][0], rhi = R12.at(-1)[1];
+  const rkind = k => rin.has(Number(k)) ? 'in' : k > rlo && k < rhi ? 'skip' : 'out';
+  const SKIPBG = '#e3e8ee', hatch = id => `<defs><pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${SKIPBG}"></rect><line x1="0" y1="0" x2="0" y2="6" stroke="#8c96a1" stroke-width="2"></line></pattern></defs>`;
   const cell = 34, ox = 24, oy = 22, pts = [];
   let grid = '';
   for (let y = 0n; y < 4n; y++) for (let x = 0n; x < 4n; x++) {
     const k = bit.morton(x, y), cx = ox + Number(x) * cell + cell / 2, cy = oy + Number(y) * cell + cell / 2;
     assert.deepEqual(bit.split(k), [x, y]);
     pts[Number(k)] = [cx, cy];
-    grid += `<rect x="${cx - cell / 2 + 1}" y="${cy - cell / 2 + 1}" width="${cell - 2}" height="${cell - 2}" rx="4" fill="${k === 13n ? TINT.purple.bg : PANEL}"></rect>`;
+    const rk = rkind(k);
+    grid += `<rect x="${cx - cell / 2 + 1}" y="${cy - cell / 2 + 1}" width="${cell - 2}" height="${cell - 2}" rx="4" fill="${rk === 'in' ? INK : rk === 'skip' ? 'url(#rHatch)' : k === 13n ? TINT.purple.bg : PANEL}"></rect>`;
   }
+  // 範囲 (1,1)〜(2,2) の枠
+  grid += `<rect x="${ox + cell - 2}" y="${oy + cell - 2}" width="${2 * cell + 4}" height="${2 * cell + 4}" rx="6" fill="none" stroke="${INK}" stroke-width="2.5"></rect>`;
   const path = `<path d="M ${pts.map(p => p.join(' ')).join(' L ')}" fill="none" stroke="${C.color}" stroke-width="1.6" stroke-opacity="0.55"></path>`;
-  const nums = pts.map(([cx, cy], k) => `<text x="${cx}" y="${cy + 5}" text-anchor="middle" style="font-family: ${MONO}; font-size: 14px; font-weight: ${k === 13 ? 700 : 400}; fill: ${k === 13 ? C.color : INK}; stroke: ${k === 13 ? TINT.purple.bg : PANEL}; stroke-width: 4px; paint-order: stroke">${k}</text>`).join('');
+  const nums = pts.map(([cx, cy], k) => { const rk = rkind(k), bg = rk === 'in' ? INK : rk === 'skip' ? SKIPBG : k === 13 ? TINT.purple.bg : PANEL; return `<text x="${cx}" y="${cy + 5}" text-anchor="middle" style="font-family: ${MONO}; font-size: 14px; font-weight: ${k === 13 || rk === 'in' ? 700 : 400}; fill: ${rk === 'in' ? '#ffffff' : k === 13 ? C.color : INK}; stroke: ${bg}; stroke-width: 4px; paint-order: stroke">${k}</text>`; }).join('');
   const axes = [0, 1, 2, 3].map(i => `<text x="${ox + i * cell + cell / 2}" y="14" text-anchor="middle" style="font-family: ${MONO}; font-size: 12px; fill: ${SUB}">${i}</text><text x="${ox - 10}" y="${oy + i * cell + cell / 2 + 4}" text-anchor="middle" style="font-family: ${MONO}; font-size: 12px; fill: ${SUB}">${i}</text>`).join('');
-  const zsvg = `<svg role="img" aria-label="x と y が 0〜3 の格子に Morton のキーを書き、キーの順に線で結ぶと Z の形をくり返す" width="166" height="180" viewBox="0 0 166 180" style="display: block; flex: none">${grid}${path}${nums}${axes}<text x="${ox + 2 * cell}" y="${oy + 4 * cell + 18}" text-anchor="middle" style="font-family: ${SANS}; font-size: 12px; fill: ${SUB}">x →　　↓ y</text></svg>`;
+  const zsvg = `<svg role="img" aria-label="x と y が 0〜3 の格子に Morton のキーを書き、キーの順に線で結ぶと Z の形をくり返す。x・y が 1〜2 の 4 マス（3・6・9・12）を枠で囲み、間の番号の 6 マスに斜線" width="166" height="180" viewBox="0 0 166 180" style="display: block; flex: none">${hatch('rHatch')}${grid}${path}${nums}${axes}<text x="${ox + 2 * cell}" y="${oy + 4 * cell + 18}" text-anchor="middle" style="font-family: ${SANS}; font-size: 12px; fill: ${SUB}">x →　　↓ y</text></svg>`;
   assert.equal(bit.morton(3n, 2n), 13n);
   const xy = (i, one) => i % 2 ? TINT.orange : TINT.blue;
+  // 範囲検索: 番号 3〜12 の列と、各軸 b−1〜b の 2×2 の比較（3〜7 進は兄弟の mortonRanges を実行）
+  const sx = 2, sp = 34, sw = 30, n12 = rhi - rlo + 1;
+  let st = hatch('rHatchS');
+  for (let i = 0; i < n12; i++) {
+    const k = rlo + i, rk = rkind(BigInt(k)), px = sx + i * sp;
+    st += `<rect x="${px}" y="4" width="${sw}" height="30" rx="4" fill="${rk === 'in' ? INK : 'url(#rHatchS)'}"></rect>`;
+    if (rk === 'in') st += `<rect x="${px - 2}" y="2" width="${sw + 4}" height="34" rx="5" fill="none" stroke="${INK}" stroke-width="2"></rect>`;
+    st += `<text x="${px + sw / 2}" y="25" text-anchor="middle" style="font-family: ${MONO}; font-size: 14px; font-weight: ${rk === 'in' ? 700 : 400}; fill: ${rk === 'in' ? '#ffffff' : INK}; stroke: ${rk === 'in' ? INK : SKIPBG}; stroke-width: 4px; paint-order: stroke">${k}</text>`;
+  }
+  const strip12 = `<svg role="img" aria-label="キー 3〜12 の 10 個のうち、範囲内は 3・6・9・12 の 4 個" width="${sx * 2 + n12 * sp}" height="38" viewBox="0 0 ${sx * 2 + n12 * sp} 38" style="display: block">${st}</svg>`;
+  const cmp = [[2n, bit.mortonRanges(1n, 1n, 2n, 2n)], ...SIBS.map(R => [R.b, R.mortonRanges(R.b - 1n, R.b - 1n, R.b, R.b)])].map(([b, rs]) => {
+    const all = Number(rs.at(-1)[1] - rs[0][0] + 1n), inn = rs.reduce((a, [p, q]) => a + Number(q - p + 1n), 0);
+    assert.equal(inn, 4); assert.equal(all, Number(b ** 3n + 2n));
+    return [Number(b), all, all - inn];
+  });
+  assert.deepEqual(cmp.map(r => r[1]), [10, 29, 66, 127, 218, 345]);
+  const ct = (v, head = false, strong = false) => `<span style="padding: 3px 0; text-align: ${head ? 'left' : 'right'}; font-family: ${head ? SANS : MONO}; font-size: 13px; ${strong ? 'font-weight: 700; ' : ''}color: ${head ? SUB : INK}">${v}</span>`;
+  const cmpTable = `<div style="display: grid; grid-template-columns: 92px repeat(6, 1fr); column-gap: 8px; padding: 6px 10px; border-radius: 8px; background: ${PANEL}">${ct('基数 b', true)}${cmp.map(([b]) => ct(b, false, true)).join('')}${ct('両端込み', true)}${cmp.map(r => ct(r[1])).join('')}${ct('うち範囲外', true)}${cmp.map(r => ct(r[2])).join('')}</div>`;
+  const rangeBlock = `<div style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed ${RULE}; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: baseline; gap: 10px"><b style="font-size: 15px">長方形の範囲検索</b>${mono('mortonRanges(1n, 1n, 2n, 2n)', 13, SUB)}</div>
+${strip12}
+${mono(`→ ${R12.map(([p, q]) => `[${p}, ${q}]`).join(' ')}`, 13, INK)}
+${say('格子の枠（x・y が 1〜2）の 4 マスは 3・6・9・12。間の 10 個のうち斜線の 6 個は範囲外で、区間を分けて飛ばす。各軸を b−1〜b に取ると、3〜7 進でも 4 マスの間に b³ − 2 個が入る（各基数の mortonRanges の実行結果。三進の 9×9 の図は trit-logic の cheatsheat にある）。')}
+${cmpTable}
+</div>`;
   const c12 = caseCard(C, '12', '座標を Morton 順のキーに', 'morton / split',
     `<div style="display: flex; gap: 16px; align-items: flex-start">${zsvg}<div style="display: flex; flex-direction: column; gap: 2px; padding-top: 8px">${bits('x = 3', 3n, 4, () => TINT.blue, '', { lw: 40, cw: 16 })}${bits('y = 2', 2n, 4, () => TINT.orange, '', { lw: 40, cw: 16 })}${bits('キー', 13n, 8, xy, '= 13', { lw: 40, cw: 16 })}</div></div>` +
-    say('x を偶数位置（青）、y を奇数位置（橙）に交互に置く。上位の桁が同じなら正方形の区画の中でキーが続く。3 → 4 のように隣でない位置へ飛ぶこともある。'));
+    say('x を偶数位置（青）、y を奇数位置（橙）に交互に置く。上位の桁が同じなら正方形の区画の中でキーが続く。3 → 4 のように隣でない位置へ飛ぶこともある。') + rangeBlock);
   // 13
   let r = 0x16n; const stages = [];
   for (const [d, m] of [[1n, 0x55n], [2n, 0x33n], [4n, 0x0fn]]) { r = ((r & m) << d) | ((r >> d) & m); stages.push([d, r]); }
@@ -332,7 +367,7 @@ function layoutFig() {
   return page({
     title: '符号・桁配置・索引と盤面　11–16',
     sub: 'ビットの並べ方を変えて、隣り合いや順位を保つ。値は examples/bits.mjs を呼んだ結果',
-    body: two([c11, c13, c15], [c12, c14, c16]),
+    body: two([c11, c13, c15, c16], [c12, c14]),
     foot: `紫は符号と桁配置、赤はデータ構造。11・13・14 は全 256 入力で往復を確かめた。式の導出と参照した実装は docs/cases/layout.md にある。`,
   });
 }
@@ -400,10 +435,10 @@ ${colm('入口', box('README.md', '図、18 例の早見表、まず試すコマ
 ${arrowR}
 ${colm('例ごとの式と反例', ...[['arithmetic.md', '01–05 乗除算と画素', FAMILY[0].color], ['masks.md', '06–10 集合と並列演算', FAMILY[1].color], ['layout.md', '11–16 桁配置・索引・盤面', FAMILY[3].color], ['circuits.md', '17–18 桁上げと GF(2)', FAMILY[5].color]].map(([f, w, c]) => box('cases/' + f, w, 260, c)))}
 ${arrowR}
-${colm('原典と適用範囲', box('sources/arith.md', '定数除算の定理、TI の原票、乗算列', 280), box('sources/sets.md', '多重集合、ワード内比較、rank / select', 280), box('sources/codes.md', 'Gray・Morton・先読み加算', 280))}
+${colm('原典と適用範囲', box('sources/arith.md', '定数除算の定理、TI の原票、乗算列', 280), box('sources/sets.md', '多重集合、ワード内比較、rank / select', 280), box('sources/codes.md', 'Gray・Morton・先読み加算', 280), box('sources/tropf-herzog.md', 'Morton 順の範囲検索。原論文の図9 との照合', 280))}
 </div>`;
   const side = row(18,
-    box('docs/radix.md', '同じ 6 系統を 3〜7 進で比べる。十進の 5 で割る表と、全数照合の記録', 470),
+    box('docs/radix.md', '同じ 6 系統を 3〜7 進で比べる。十進の 5 で割る表、Morton 順の範囲検索、全数照合の記録', 470),
     box('docs/issue-drafts/', '定数除算を 3〜7 進へ広げる Issue の原稿。GitHub には起票していない', 470, FAMILY[4].color));
   const kinds = [['実装', '公開されているコード'], ['報告', '著者が実験や測定を報告したもの'], ['案', '論文・特許の設計、シミュレーション'], ['式', '一般の定義をその基数に当てはめたもの'], ['推定', '実装から導いた上限']];
   const legend = card(col(8, serifH('根拠の書き分け（docs/radix.md の表）'),
@@ -496,6 +531,8 @@ function checksFig() {
     return k + 4096;
   };
   const s32 = samples(32n), s64 = samples(64n);
+  const RECTS = ((16 * 17) / 2) ** 2; // x0 ≤ x1 と y0 ≤ y1 の組（tests/bits.test.mjs の 12 と同じ数え方）
+  assert.equal(RECTS, 18496);
   const fmt = n => n.toLocaleString('en-US');
   const ALL = { bg: '#d9efe3', fg: '#2f7d5a', t: '全数' }, SOME = { bg: '#f6e2cf', fg: '#8a4b14', t: '標本' };
   const ROWS = [
@@ -507,12 +544,13 @@ function checksFig() {
     ['06–09', 'u8', 256, ALL, '二進の文字列を走査、総当たり'],
     ['10', 'u16 × u8', 16777216, ALL, '2 バイトの比較'],
     ['11–13', 'u8、4 × 4 ビット', 512, ALL, '反射表、文字列の反転、座標'],
+    ['12', '16 × 16 の長方形', RECTS, ALL, '全 256 点を split で戻して選ぶ（mortonRanges）'],
     ['14', 'u8 × マスク u8', 65536, ALL, '文字列で抜き出す'],
     ['15', 'u8 × 位置 0〜8', 2304, ALL, '1 の位置の一覧'],
     ['16', 'u64', s64, SOME, '端・2 の累乗・7 の倍数の前後＋乱数 4,096'],
     ['17–18', 'u8 × u8', 131072, ALL, '整数の和（キャリー 0・1）、XOR で足す積'],
     ['18', 'u8', 256, ALL, '直列の 3 段レジスタ'],
-    ['入力検査', '23 関数', 67, ALL, '幅の外・負・BigInt 以外が RangeError'],
+    ['入力検査', '24 関数', 73, ALL, '幅の外・負・BigInt 以外が RangeError'],
   ];
   const tag = k => `<span style="display: inline-block; width: 40px; text-align: center; padding: 1px 0; border-radius: 4px; background: ${k.bg}; color: ${k.fg}; font-size: 12px; font-weight: 700">${k.t}</span>`;
   const cell = (s, extra = '') => `<div style="padding: 6px 0; border-top: 1px solid ${RULE}; ${extra}">${s}</div>`;
@@ -525,7 +563,7 @@ ${ROWS.map(([no, w, n, k, vs]) => cell(mono(no, 14, INK, 700)) + cell(mono(w, 13
   const J = FAMILY[0].color, C = FAMILY[3].color, G = FAMILY[1].color;
   const stage = (head, ...xs) => col(10, text(head, 13, SUB), ...xs);
   const flow = `<div style="display: flex; gap: 16px; align-items: flex-start">
-${stage('実装', box('examples/bits.mjs', 'JavaScript、BigInt。23 関数', J, 290), box('csharp/BitRadix.cs', 'C# 5、BigInteger。名前は先頭を大文字', C, 290))}
+${stage('実装', box('examples/bits.mjs', 'JavaScript、BigInt。24 関数', J, 290), box('csharp/BitRadix.cs', 'C# 5、BigInteger。名前は先頭を大文字', C, 290))}
 ${ar}
 ${stage('照合（同じ表を両方で）', box('npm test', 'tests/bits.test.mjs を node --test で', J, 290), box('Test-BitRadix.ps1', 'tests/BitRadixTests.cs。dotnet run でも走る（PowerShell 5.1・.NET 8 以降）', C, 290))}
 ${ar}

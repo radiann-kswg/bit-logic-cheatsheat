@@ -12,13 +12,13 @@ README と docs/ の各文書の図です。作図スクリプトで HTML を組
 | 2 | `map.png` | BitMap | 6 系統 18 例。各例の入出力の幅と、`examples/bits.mjs` を呼んだ結果 | `README.md`「18 例の早見表」、`docs/index.md` |
 | 3 | `radix.png` | BitRadix | 十進の 5 で割るときの、2〜7 進の乗数・落とす桁数と、n = 4・5 の積の桁 | `README.md`「3〜7 進との比較」、`docs/radix.md`「十進の5を同じ入力幅条件で割る」 |
 | 4 | `masks.png` | BitMasks | 06〜10 を 8 ビット（10 は 16 ビット）のマスで。最下位の 1、CLZ と CTZ、同じ個数の次の組合せ（全 56 通り）、区画ごとの popcount、区切り文字の検出 | `README.md`「集合とマスク」、`docs/cases/masks.md` |
-| 5 | `layout.png` | BitLayout | 11〜16。Gray と二進の変化するビット、Morton 順の 4×4 格子、3 段のビット反転、抽出と分配、rank と select、盤面の東ずらし | `README.md`「符号と桁配置」、`docs/cases/layout.md` |
+| 5 | `layout.png` | BitLayout | 11〜16。Gray と二進の変化するビット、Morton 順の 4×4 格子と長方形の範囲検索（x・y が 1〜2 の 4 マスは 3・6・9・12、間の 6 個は範囲外。2〜7 進の各軸 b−1〜b の比較）、3 段のビット反転、抽出と分配、rank と select、盤面の東ずらし | `README.md`「符号と桁配置」、`docs/cases/layout.md` |
 | 6 | `circuits.png` | BitCircuits | 17〜18。8 ビットの並列プレフィックスの網と 255 + 0 + 1、桁上がりのない積 3 × 3 = 5、CRC3 の剰余 | `README.md`「回路」、`docs/cases/circuits.md` |
-| 7 | `docs.png` | BitDocs | 文書の読み方。README と一覧から cases/、sources/ へたどる流れ、根拠の書き分け、確かめていないこと | `README.md`「出典と確かめた範囲」 |
+| 7 | `docs.png` | BitDocs | 文書の読み方。README と一覧から cases/ の 4 文書、sources/ の 4 文書へたどる流れ、根拠の書き分け、確かめていないこと | `README.md`「出典と確かめた範囲」 |
 | 8 | `arith.png` | BitArith | 02〜05 をマスで。div7 で和を 8 ビットに収める手順と素朴な n + h のあふれ、mod7 の区間読み、times5 の幅、pixels の飽和と平均 | `README.md`「整数の乗除算」、`docs/cases/arithmetic.md` 02〜05 |
-| 9 | `checks.png` | BitChecks | 実装・照合・書き出しの流れと、例ごとの入力の幅・照合件数・全数か標本か | `README.md`「テストと図」、`tests/` |
+| 9 | `checks.png` | BitChecks | 実装・照合・書き出しの流れと、例ごとの入力の幅・照合件数・全数か標本か（24 関数、例 12 の長方形 18,496 通り、入力検査 73 通り） | `README.md`「テストと図」、`tests/` |
 
-書き出し: 2026-12-14。
+書き出し: 2026-12-14。2026-12-15 に図 5・7・9 を範囲検索 `mortonRanges` の追加に合わせて書き出し直しました。図 5 の 3〜7 進の数は、兄弟リポジトリ（同じ `MultiValuedLogic/` の下の trit・quadit・quint・sext・sept-logic）の `cheatsheat/examples/radix.mjs` を作図時に実行して数えます。
 
 ## 図の直し方
 
