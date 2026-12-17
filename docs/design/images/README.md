@@ -8,7 +8,7 @@ README と docs/ の各文書の図です。作図スクリプトで HTML を組
 
 | 図 | ファイル | アートボード | 内容 | 対応する箇所 |
 |---|---|---|---|---|
-| 1 | `divide.png` | BitDivide | 0〜15 に 13 を掛けた 8 ビットの積を上位 2・下位 6 に分け、上位が商になることを色で示す。成り立つ理由と、幅を変えると破れる 3 つの例 | `README.md`「4 ビットを 5 で割る」、`docs/cases/arithmetic.md` 01 |
+| 1 | `divide.png` | BitDivide | 0〜15 に 13 を掛けた 8 ビットの積を左 2・右 6 ビットに分け、左が商、右が余りの材料 L。L × 5 の二度目の積（全域で 9 ビット）の左 3 ビットが余りになることを、n = 7 の流れと 16 行の表で色分けして示す（商＝紺・L＝淡い琥珀・余り＝濃い琥珀）。成り立つ理由と、幅を変えると破れる 4 つの例 | `README.md`「4 ビットを 5 で割る」、`docs/cases/arithmetic.md` 01 |
 | 2 | `map.png` | BitMap | 6 系統 18 例。各例の入出力の幅と、`examples/bits.mjs` を呼んだ結果 | `README.md`「18 例の早見表」、`docs/index.md` |
 | 3 | `radix.png` | BitRadix | 十進の 5 で割るときの、2〜7 進の乗数・落とす桁数と、n = 4・5 の積の桁 | `README.md`「3〜7 進との比較」、`docs/radix.md`「十進の5を同じ入力幅条件で割る」 |
 | 4 | `masks.png` | BitMasks | 06〜10 を 8 ビット（10 は 16 ビット）のマスで。最下位の 1、CLZ と CTZ、同じ個数の次の組合せ（全 56 通り）、区画ごとの popcount、区切り文字の検出 | `README.md`「集合とマスク」、`docs/cases/masks.md` |

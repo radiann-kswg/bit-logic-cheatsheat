@@ -26,45 +26,94 @@ function strip(s, hi, color, { w = 26, h = 28, fs = 15 } = {}) {
   return `<span style="display: inline-flex; gap: 2px; padding: 2px; border-radius: 7px; background: ${RULE}">${cells.slice(0, hi).join('')}<span style="width: 2px; background: ${INK}"></span>${cells.slice(hi).join('')}</span>`;
 }
 
-// ---- 1. 13 を掛けて左 2 ビットを読む ----
+// ---- 1. 13 を掛けて左 2 ビットが商、右 6 ビット L を 5 倍して左 3 ビットが余り ----
+// 色の役割は 6 リポジトリの除算の図で共通: 商＝紺、余りの材料 L＝淡い琥珀、余り＝濃い琥珀、使わない桁＝白
+const DV = {
+  q: { bg: '#1f4e8c', fg: '#ffffff', bd: '#1f4e8c', ink: '#1f4e8c' },
+  l: { bg: '#fbe6c8', fg: '#7a4210', bd: '#e8bf86', ink: '#8a4b14' },
+  r: { bg: '#e0973a', fg: '#2b1700', bd: '#c27a1f', ink: '#8a4b14' },
+  x: { bg: '#ffffff', fg: '#9aa0a6', bd: RULE, ink: SUB },
+};
+const dv = (d, role, { w = 20, h = 26, fs = 16 } = {}) => `<span style="display: inline-flex; align-items: center; justify-content: center; width: ${w}px; height: ${h}px; box-sizing: border-box; border-radius: 4px; border: 1px solid ${DV[role].bd}; background: ${DV[role].bg}; color: ${DV[role].fg}; font-family: ${MONO}; font-size: ${fs}px; font-weight: 700">${d}</span>`;
+const dvs = (s, role, o) => `<span style="display: inline-flex; gap: 3px">${[...s].map(d => dv(d, role, o)).join('')}</span>`;
+const vbar = h => `<span style="display: inline-block; flex: none; width: 2px; height: ${h}px; background: ${INK}"></span>`;
+const pairBits = (left, right, lr, rr, o = {}) => `<span style="display: inline-flex; align-items: center; gap: 5px">${dvs(left, lr, o)}${vbar((o.h ?? 26) + 6)}${dvs(right, rr, o)}</span>`;
+const dvKey = (role, s) => `<span style="display: inline-flex; align-items: center; gap: 8px; white-space: nowrap">${dv('', role, { w: 22, h: 22 })}${text(s, 16)}</span>`;
+const dvCap = (role, s) => `<span style="font-size: 16px; line-height: 22px; font-weight: ${role === 'x' ? 400 : 700}; color: ${DV[role].ink}; white-space: nowrap">${s}</span>`;
+const BIGB = { w: 30, h: 36, fs: 19 };
+const heroBits = (left, right, lr, rr, capL, capR) => `<div style="display: inline-grid; grid-template-columns: auto 14px auto; justify-items: center; align-items: center; row-gap: 8px">${dvs(left, lr, BIGB)}${vbar(44)}${dvs(right, rr, BIGB)}${capL}<span></span>${capR}</div>`;
+const dvPill = (role, s) => `<span style="display: inline-block; padding: 4px 12px; border-radius: 8px; background: ${DV[role].bg}; color: ${DV[role].fg}; border: 1px solid ${DV[role].bd}; font-size: 16px; font-weight: 700; white-space: nowrap">${s}</span>`;
+// 一度目（8 ビット、2│6）と二度目（全域で 9 ビット、3│6）。examples/demo.mjs と同じ区切り
+function twice5(n) {
+  const p = 13n * n, L = p & 63n, s = 5n * L;
+  const a = bin(p, 8), c = bin(s, 9);
+  return { q: p >> 6n, r: s >> 6n, L, s, top: a.slice(0, 2), low: a.slice(2), left: c.slice(0, 3), right: c.slice(3) };
+}
+
 function divideFig() {
+  let maxS = 0n;
   for (let n = 0n; n < 16n; n++) {
     assert.equal(bit.div5(n), n / 5n);
     assert.equal(BigInt('0b' + bin(13n * n, 8).slice(0, 2)), n / 5n);
+    const t = twice5(n);
+    assert.equal(t.q, n / 5n); assert.equal(t.r, n % 5n);
+    assert.equal(BigInt('0b' + t.left), n % 5n);
+    assert.equal(t.s, (n % 5n) * 64n + n); // 5L = 余り·64 + n·e（e = 1）
+    if (t.s > maxS) maxS = t.s;
   }
   assert.equal(13n * 5n, 64n + 1n);
-  assert.ok(15n * 5n < 64n * 5n); // ずれ 15/320 が隙間 1/5 = 64/320 に届かない
+  assert.ok(15n * 1n < 64n); // N·e < B（厳密）
+  assert.equal(maxS, 270n); assert.equal(maxS.toString(2).length, 9); assert.equal(twice5(14n).s, 270n);
+  const t7 = twice5(7n);
+  assert.deepEqual([t7.top, t7.low, t7.left, t7.right, t7.q, t7.r], ['01', '011011', '010', '000111', 1n, 2n]);
   // 破れる例: 乗数・桁数を 1 つ減らす（x=7, k=5）と n=14 で外れる。範囲を広げると n=64 で外れる
   const firstBad = (x, k, limit) => { for (let n = 0n; n < limit; n++) if (n * x >> k !== n / 5n) return n; return null; };
   assert.equal(firstBad(7n, 5n, 16n), 14n);
+  assert.equal(14n * 7n >> 5n, 3n);
   assert.equal(firstBad(13n, 6n, 16n), null);
   assert.equal(firstBad(13n, 6n, 1000n), 64n);
   assert.equal(64n * 13n >> 6n, 13n);
   assert.equal((5n * 13n) % 16n, 1n);
 
+  // n = 7 の流れ
+  const stage = (name, eq, body) => `<div style="box-sizing: border-box; width: 360px; padding: 18px 20px; border-radius: 12px; border: 1px solid ${RULE}; background: #ffffff; display: flex; flex-direction: column; gap: 12px">${serifH(name)}<div>${mono(eq, 16, INK, 400)}</div>${body}</div>`;
+  const hero = `<div style="box-sizing: border-box; padding: 24px; border-radius: 16px; background: ${PANEL}">${col(16,
+    `<div style="display: flex; align-items: baseline; justify-content: space-between">${serifH('n = 7 を 5 で割る')}<div style="display: flex; gap: 18px">${dvKey('q', '商')}${dvKey('l', '余りの材料 L')}${dvKey('r', '余り')}${dvKey('x', '使わない')}</div></div>`,
+    `<div style="display: flex; align-items: stretch; gap: 16px">
+${stage('①　一度目の積', 'n × 13 = 0111₂ × 1101₂<br>（7 × 13 = 91）', heroBits(t7.top, t7.low, 'q', 'l', dvCap('q', `商 ${t7.q}`), dvCap('l', '余りの材料 L')))}
+<div style="flex: none; width: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; white-space: nowrap"><span style="font-size: 30px; line-height: 30px; color: ${DV.l.ink}">⟶</span>${text('右 6 ビット<br>だけ × 5', 16)}</div>
+${stage('②　二度目の積', 'L × 5 = 011011₂ × 101₂<br>（27 × 5 = 135）', heroBits(t7.left, t7.right, 'r', 'x', dvCap('r', `余り ${t7.r}`), dvCap('x', '使わない')))}
+<div style="flex: none; width: 100px; display: flex; flex-direction: column; justify-content: center; gap: 10px">${dvPill('q', `商 ${t7.q}`)}${dvPill('r', `余り ${t7.r}`)}${mono('7 = 5·1 + 2', 16, SUB)}</div>
+</div>`)}</div>`;
+
+  const COLS = '30px 50px 196px 222px 30px 40px';
   const rows = [];
   for (let n = 0n; n < 16n; n++) {
-    const q = Number(n / 5n), p = bin(13n * n, 8);
-    rows.push(`<div style="display: grid; grid-template-columns: 34px 58px 90px auto 60px; align-items: center; column-gap: 10px; height: 32px">
-${mono(n, 17, INK, 600)}${mono(bin(n, 4), 15, SUB)}${mono('× 1101 =', 14, SUB)}${strip(p, 2, Q[q])}<span style="display: inline-flex; align-items: center; gap: 8px">${mono('→', 14, SUB)}${cellBox(q, Q[q].bg, Q[q].fg, 28, 28, 16)}</span></div>`);
-    if (n % 5n === 4n) rows.push(`<div style="height: 1px; margin: 3px 0; background: ${RULE}"></div>`);
+    const t = twice5(n), mark = n === 7n;
+    rows.push(`<div style="display: grid; grid-template-columns: ${COLS}; align-items: center; column-gap: 8px; height: 32px; padding: 0 12px; border-radius: 8px; ${mark ? `box-shadow: inset 0 0 0 2px ${INK}; background: #ffffff` : ''}">
+${mono(n, 16, INK, 600)}${mono(bin(n, 4), 16, SUB)}${pairBits(t.top, t.low, 'q', 'l')}${pairBits(t.left, t.right, 'r', 'x')}<span style="text-align: center">${mono(t.q, 17, DV.q.ink, 700)}</span><span style="text-align: center">${mono(t.r, 17, DV.r.ink, 700)}</span></div>`);
+    if (n % 5n === 4n) rows.push(`<div style="height: 1px; margin: 3px 12px; background: ${RULE}"></div>`);
   }
   const table = col(6,
-    `<div style="display: grid; grid-template-columns: 34px 58px 90px 226px 60px; column-gap: 10px">${['n', '二進', '', '積（上位 2│下位 6）', '商'].map(s => text(s, 13, SUB)).join('')}</div>`,
+    `<div style="display: grid; grid-template-columns: ${COLS}; column-gap: 8px; padding: 0 12px">${['n', '二進', '① n × 13', '② L × 5', '商', '余り'].map(s => text(s, 16, SUB)).join('')}</div>`,
     `<div>${rows.join('')}</div>`);
 
   const why = card(col(10, serifH('なぜ成り立つか'),
-    note(`${mono('13 × 5 = 65 = 64 + 1', 15, INK, 600)}。13 は 64/5 を切り上げた数なので、${mono('13n / 64', 14)} は n/5 より ${mono('n / 320', 14)} だけ大きい。`),
-    note(`n ≤ 15 では、そのずれは 15/320 以下で、商が次の整数に上がるまでの隙間 1/5（= 64/320）に届かない。だから全 16 入力で左 2 ビットが商になる。`)), 470);
-  const bad = (cond, what) => `<div style="display: grid; grid-template-columns: 200px 1fr; column-gap: 14px; align-items: baseline; padding: 8px 0; border-top: 1px solid ${RULE}">${text(cond, 14, INK)}${text(what, 14, INK)}</div>`;
+    note(mono('13 × 5 = 65 = 64 + 1', 16, INK, 600)),
+    note('64 より 1 大きい。このずれが e = 1。'),
+    note(`① ${mono('13n = 商·64 + L', 16)}`),
+    note(`② ${mono('5L = 余り·64 + n', 16)}`),
+    note(`n ≤ 15 &lt; 64 なので、②の左 3 ビットには余りだけが残る。同じ理由で①の左 2 ビットが商になる。`),
+    small('条件 N·e = 15 &lt; 64 は厳密。')), 330);
+  const bad = (cond, what) => `<div style="display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-top: 1px solid ${RULE}">${text(cond, 16, INK)}${text(what, 16, SUB)}</div>`;
   const breaks = card(col(8, serifH('幅を変えると破れる'),
-    `<div>${bad(`1 ビット少なく ${mono('7n >> 5', 14)}`, `n = 14 で 3（正解は 2）`)}${bad('積を 4 ビットで切る', `5 × 13 = 65 が ${mono('0001', 14)} になり、商の桁が消える`)}${bad('入力を 4 ビットより広げる', `n = 64 で 13（正解は 12）`)}</div>`), 470);
+    `<div>${bad(`1 ビット少なく ${mono('7n >> 5', 16)}`, `n = 14 で 3（正解は 2）`)}${bad('一度目を 4 ビットで切る', `5 × 13 = 65 が ${mono('0001', 16)} になり、商の桁が消える`)}${bad('入力を 4 ビットより広げる', `n = 64 で 13（正解は 12）`)}${bad('二度目を 8 ビットに収める', `n = 14 の L × 5 = 270 は 9 ビット。左は 3 ビット要る`)}</div>`), 330);
 
   return page({
-    title: '4 ビットを 5 で割る　13 を掛けて、左 2 ビットを読む',
-    sub: '割り算の代わりに、掛け算 1 回と「上位を読む」だけ。0〜15 の全入力で、通常の整数除算と一致する',
-    body: row(40, table, col(20, why, breaks)),
-    foot: `乗数の選び方と、3〜7 進での同じ読み方は docs/cases/arithmetic.md と docs/radix.md にある。SN74284 の Y7:Y6 から同じ 2 ビットを読む案は資料上の検討で、回路での動作は確かめていない。`,
+    title: '4 ビットを 5 で割る　一度目の左が商、二度目の左が余り',
+    sub: '13 を掛けて左 2 ビットが商。右 6 ビット L に 5 を掛けて左 3 ビットが余り。0〜15 の全入力で一致する',
+    body: col(28, hero, row(36, table, col(20, why, breaks))),
+    foot: `枠の行（n = 7）が上の流れ。乗数の選び方と、3〜7 進での同じ読み方は docs/cases/arithmetic.md と docs/radix.md にある。SN74284 の Y7:Y6 から同じ 2 ビットを読む案は資料上の検討で、回路での動作は確かめていない。`,
   });
 }
 
@@ -578,7 +627,7 @@ ${stage('書き出し', box('build.mjs bit', '図を PNG とキャンバスへ�
 }
 
 export const figures = {
-  BitDivide: { title: '4 ビットを 5 で割る', png: 'divide.png', get html() { return divideFig(); } },
+  BitDivide: { title: '4 ビットを 5 で割る　商と余り', png: 'divide.png', get html() { return divideFig(); } },
   BitMap: { title: 'ビット演算の 6 系統 18 例', png: 'map.png', get html() { return mapFig(); } },
   BitRadix: { title: '十進の 5 で割る、2〜7 進', png: 'radix.png', get html() { return radixFig(); } },
   BitMasks: { title: '集合とワード内の並列演算 06–10', png: 'masks.png', get html() { return masksFig(); } },
