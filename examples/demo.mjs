@@ -1,9 +1,16 @@
 import * as bit from './bits.mjs';
 
-console.log('01  n(十進)  積(上位│下位)  商');
+const ink = (color, text) => process.stdout.isTTY && !process.env.NO_COLOR ? `\x1b[${color}m${text}\x1b[0m` : text;
+console.log('01  左が商、右の 6 ビット L を 5 倍した積の左が余り');
+console.log('     n  n×13       L×5         商  余り');
 for (let n = 0n; n < 16n; n++) {
-  const product = (13n * n).toString(2).padStart(8, '0');
-  console.log(`    ${n}  ${product.slice(0, 2)}│${product.slice(2)}  ${bit.div5(n)}`);
+  const p = 13n * n;
+  const product = p.toString(2).padStart(8, '0');
+  const second = (p & 63n) * 5n;
+  const bits = second.toString(2).padStart(9, '0');
+  const first = `${ink(36, product.slice(0, 2))}│${ink(33, product.slice(2))}`;
+  const next = `${ink(33, bits.slice(0, 3))}│${bits.slice(3)}`;
+  console.log(`    ${String(n).padStart(2)}  ${first}  ${next}  ${p >> 6n}   ${second >> 6n}`);
 }
 console.log('02  ÷7', bit.div7(209n));
 console.log('03  %7', bit.mod7(100n));

@@ -79,7 +79,17 @@ namespace RadianN.Cheatsheat
             checks = 0;
             DateTime start = DateTime.Now;
             // 01–02
-            for (BigInteger n = 0; n < 16; n++) Equal(Bits.Div5(n), n / 5, "Div5(" + n + ")");
+            string[] boundary = { "00│110100", "01│000001", "01│001110", "01│011011" };
+            for (BigInteger n = 0; n < 16; n++)
+            {
+                Equal(Bits.Div5(n), n / 5, "Div5(" + n + ")");
+                BigInteger p = n * 13, second = (p & 63) * 5;
+                Truth(p < 256 && second < 512, "product widths");
+                Equal(second >> 6, n % 5, "direct " + n);
+                if (n >= 4 && n <= 7) Truth(Binary(p).Insert(2, "│") == boundary[(int)n - 4], "boundary " + n);
+                if (n == 7) Equal(second, 135, "10│000111");
+                if (n == 14) Equal(second, 270, "9 bits");
+            }
             for (BigInteger n = 0; n < 256; n++) Equal(Bits.Div7(n), n / 7, "Div7(" + n + ")");
             // 03
             for (BigInteger n = 0; n < 65536; n++) Equal(Bits.Mod7(n), n % 7, "Mod7(" + n + ")");

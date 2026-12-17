@@ -14,9 +14,16 @@ test('01–02 ÷5 は乗数の幅を変えて全数検査、÷7 は補正つき�
   }
   for (let n = 0n; n < 16n; n++) {
     assert.equal(bit.div5(n), n / 5n);
-    assert.equal((13n * n % 64n) * 5n / 64n, n % 5n);
+    const second = (13n * n & 63n) * 5n;
+    assert.equal(second >> 6n, n % 5n);
+    assert.ok(second < 512n);
     const p = (13n * n).toString(2).padStart(8, '0');
     assert.equal(p.length, 8);
+    if (n >= 4n && n <= 7n) {
+      assert.equal(p.slice(0, 2) + '│' + p.slice(2), ['00│110100', '01│000001', '01│001110', '01│011011'][Number(n - 4n)]);
+    }
+    if (n === 7n) assert.equal(binary(second), '10000111');
+    if (n === 14n) assert.equal(second, 270n);
     assert.equal(BigInt('0b' + p.slice(0, 2)), n / 5n);
     assert.equal(BigInt('0b' + p.slice(2)), 13n * n % 64n);
     assert.equal(n * 7n / 64n, n / 10n);
