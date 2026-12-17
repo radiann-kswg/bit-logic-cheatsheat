@@ -16,13 +16,13 @@ README と docs/ の各文書の図です。作図スクリプトで HTML を組
 | 6 | `circuits.png` | BitCircuits | 17〜18。8 ビットの並列プレフィックスの網と 255 + 0 + 1、桁上がりのない積 3 × 3 = 5、CRC3 の剰余 | `README.md`「回路」、`docs/cases/circuits.md` |
 | 7 | `docs.png` | BitDocs | 文書の読み方。README と一覧から cases/ の 4 文書、sources/ の 4 文書へたどる流れ、根拠の書き分け、確かめていないこと | `README.md`「出典と確かめた範囲」 |
 | 8 | `arith.png` | BitArith | 02〜05 をマスで。div7 で和を 8 ビットに収める手順と素朴な n + h のあふれ、mod7 の区間読み、times5 の幅、pixels の飽和と平均 | `README.md`「整数の乗除算」、`docs/cases/arithmetic.md` 02〜05 |
-| 9 | `checks.png` | BitChecks | 実装・照合・書き出しの流れと、例ごとの入力の幅・照合件数・全数か標本か（24 関数、例 12 の長方形 18,496 通り、入力検査 73 通り） | `README.md`「テストと図」、`tests/` |
+| 9 | `checks.png` | BitChecks | 実装・照合・書き出しの流れ（JavaScript・C#・Python）と、例ごとの入力の幅・照合件数・全数か標本か（24 関数、例 12 の長方形 18,496 通り、入力検査 73 通り）。Python 版の照合範囲（10 は対象バイト 0・44・255） | `README.md`「テストと図」、`tests/`、`examples/bits.py` |
 
-書き出し: 2026-12-14。2026-12-15 に図 5・7・9 を範囲検索 `mortonRanges` の追加に合わせて書き出し直しました。図 5 の 3〜7 進の数は、兄弟リポジトリ（同じ `MultiValuedLogic/` の下の trit・quadit・quint・sext・sept-logic）の `cheatsheat/examples/radix.mjs` を作図時に実行して数えます。
+書き出し: 2026-12-14。2026-12-15 に図 5・7・9 を範囲検索 `mortonRanges` の追加に合わせて書き出し直しました。図 5 の 3〜7 進の数は、兄弟リポジトリ（同じ `MultiValuedLogic/` の下の trit・quadit・quint・sext・sept-logic）の `cheatsheat/examples/radix.mjs` を作図時に実行して数えます。2026-12-17 に図 9 へ Python 版（`examples/bits.py`・`tests/test_bits.py`）を足しました。関数の数とテストの件数は、作図時に `examples/bits.py` を読み、`python -m unittest` を走らせて数えます。
 
 ## 図の直し方
 
-作図スクリプトは `docs/design/work/` にあります。Node.js 18 以上と Google Chrome が要ります（Chrome の場所が既定と違うときは環境変数 `CHROME` で指定します）。
+作図スクリプトは `docs/design/work/` にあります。Node.js 18 以上と Google Chrome、図 9 には Python 3.10 以上が要ります（Chrome の場所が既定と違うときは環境変数 `CHROME` で指定します）。
 
 ```sh
 node docs/design/work/build.mjs bit            # 9 枚すべて

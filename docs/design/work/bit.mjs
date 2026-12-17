@@ -1,6 +1,10 @@
 // README と docs/ の図（9 枚）。node docs/design/work/build.mjs bit で書き出す。
 // 図に書く値と例は examples/bits.mjs を実行して作り、言い切る文は assert で確かめる
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import * as bit from '../../../examples/bits.mjs';
 // 3〜7 進の範囲検索は兄弟リポジトリ（同じ MultiValuedLogic/ の下）の cheatsheat を実行して数える
 const SIBS = await Promise.all(['trit', 'quadit', 'quint', 'sext', 'sept'].map(n => import(new URL(`../../../../${n}-logic/cheatsheat/examples/radix.mjs`, import.meta.url))));
@@ -580,6 +584,14 @@ function checksFig() {
     return k + 4096;
   };
   const s32 = samples(32n), s64 = samples(64n);
+  // Python 版（examples/bits.py）の関数の数とテストの件数を、作図時にファイルと unittest から数える
+  const repo = fileURLToPath(new URL('../../../', import.meta.url));
+  const pyFns = readFileSync(join(repo, 'examples/bits.py'), 'utf8').match(/^def [a-z]\w*\(/gm).length;
+  assert.equal(pyFns, Object.keys(bit).filter(k => typeof bit[k] === 'function').length);
+  const pyRun = spawnSync('python', ['-m', 'unittest', 'discover', '-s', 'tests'], { cwd: repo, encoding: 'utf8' });
+  assert.equal(pyRun.status, 0, pyRun.stderr);
+  const pyTests = +pyRun.stderr.match(/^Ran (\d+) tests?/m)[1];
+  assert.match(readFileSync(join(repo, 'tests/test_bits.py'), 'utf8'), /for target in \(0, 44, 255\)/);
   const RECTS = ((16 * 17) / 2) ** 2; // x0 ≤ x1 と y0 ≤ y1 の組（tests/bits.test.mjs の 12 と同じ数え方）
   assert.equal(RECTS, 18496);
   const fmt = n => n.toLocaleString('en-US');
@@ -609,20 +621,20 @@ ${ROWS.map(([no, w, n, k, vs]) => cell(mono(no, 14, INK, 700)) + cell(mono(w, 13
 </div>`;
   const box = (path, what, accent = INK, w = 300) => `<div style="box-sizing: border-box; width: ${w}px; padding: 10px 14px; border-radius: 10px; border: 1px solid ${RULE}; border-left: 4px solid ${accent}; background: #ffffff">${mono(path, 13, accent, 700)}<div style="margin-top: 3px; font-size: 13px; line-height: 19px; color: ${INK}">${what}</div></div>`;
   const ar = `<div style="align-self: center; font-size: 22px; color: ${SUB}">→</div>`;
-  const J = FAMILY[0].color, C = FAMILY[3].color, G = FAMILY[1].color;
+  const J = FAMILY[0].color, C = FAMILY[3].color, G = FAMILY[1].color, P = FAMILY[2].color;
   const stage = (head, ...xs) => col(10, text(head, 13, SUB), ...xs);
   const flow = `<div style="display: flex; gap: 16px; align-items: flex-start">
-${stage('実装', box('examples/bits.mjs', 'JavaScript、BigInt。24 関数', J, 290), box('csharp/BitRadix.cs', 'C# 5、BigInteger。名前は先頭を大文字', C, 290))}
+${stage('実装', box('examples/bits.mjs', 'JavaScript、BigInt。24 関数', J, 290), box('csharp/BitRadix.cs', 'C# 5、BigInteger。名前は先頭を大文字', C, 290), box('examples/bits.py', `Python 3.10 以上、int。同じ ${pyFns} 関数を snake_case で`, P, 290))}
 ${ar}
-${stage('照合（同じ表を両方で）', box('npm test', 'tests/bits.test.mjs を node --test で', J, 290), box('Test-BitRadix.ps1', 'tests/BitRadixTests.cs。dotnet run でも走る（PowerShell 5.1・.NET 8 以降）', C, 290))}
+${stage('照合（JavaScript と C# は同じ表）', box('npm test', 'tests/bits.test.mjs を node --test で', J, 290), box('Test-BitRadix.ps1', 'tests/BitRadixTests.cs。dotnet run でも走る（PowerShell 5.1・.NET 8 以降）', C, 290), box('python -m unittest', `tests/test_bits.py の ${pyTests} 件。Python だけで素朴な計算と突き合わせる`, P, 290))}
 ${ar}
 ${stage('書き出し', box('build.mjs bit', '図を PNG とキャンバスへ。図の文は assert で確かめる', G, 290), box('pdf.mjs', 'README と docs/ を PDF へ（pandoc・Chrome）', G, 290))}
 </div>`;
   return page({
     title: '確かめ方　全数で照合し、広い幅は標本で',
     sub: '短い幅はすべての入力を、素朴な計算（走査・総当たり・直列レジスタ）と突き合わせる。JavaScript と C# は同じ表を使う',
-    body: col(28, flow, card(table)),
-    foot: `件数は 1 回の実行で呼ぶ入力の組の数（標本は tests/bits.test.mjs の samples と同じ列）。テストが確かめるのは論理の値だけで、実機の回路の動作と処理速度は確かめていない。`,
+    body: col(28, flow, col(12, card(table), text(`Python 版は表と同じ 18 例を、同じ素朴な計算と照合する。10 は全 16 ビット語 × 対象バイト 0・44・255 に絞り、12 の長方形と 17 の和は全数、03・16 は境界と固定シードの標本。`, 14, SUB))),
+    foot: `表の件数は JavaScript と C# が 1 回の実行で呼ぶ入力の組の数（標本は tests/bits.test.mjs の samples と同じ列）。テストが確かめるのは論理の値だけで、実機の回路の動作と処理速度は確かめていない。`,
   });
 }
 

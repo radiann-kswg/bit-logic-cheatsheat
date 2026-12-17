@@ -180,7 +180,7 @@ assert bits.morton_ranges(1, 1, 2, 2) == [(3, 3), (6, 6), (9, 9), (12, 12)]
 <details>
 <summary><b>テストと図</b>　確かめ方、図の作り方、PDF</summary>
 
-![確かめ方。JavaScript と C# の実装を同じ表で照合し、図と PDF を書き出す流れと、例ごとの入力の幅、照合の件数、全数か標本か、照合の相手](docs/design/images/checks.png)
+![確かめ方。JavaScript と C# の実装を同じ表で照合し、Python 版を素朴な計算と照合し、図と PDF を書き出す流れと、例ごとの入力の幅、照合の件数、全数か標本か、照合の相手](docs/design/images/checks.png)
 
 - Python は `python -m unittest discover -s tests` で[検証](tests/test_bits.py)します。名前は `has_byte`・`morton_ranges` のように書き、`int` 以外（`bool` を含む）は `TypeError`、範囲外は `ValueError` になります。`next` で次の値がなければ `None` を返します。
 - テスト: `npm test`（中身は `node --test tests/bits.test.mjs`。依存パッケージは無く、`npm install` は要りません。CI は無いので手元で実行します）。短い幅は全入力を、素朴な計算（文字列の走査、総当たり、直列の CRC レジスタなど）と照合します。32 ビットの 03 と 64 ビットの 16 は、端・2 の累乗・7 の倍数の前後と、固定シード 52 の乱数 4096 件の標本です。
