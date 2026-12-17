@@ -26,18 +26,20 @@
 ## 共通方針
 
 - **読むための独立した例で、パッケージではない。** npm・NuGet・Unity のパッケージにせず、版も付けない。
-- **JavaScript（`examples/bits.mjs`）と C#（`csharp/BitRadix.cs`、`RadianN.Cheatsheat.BitRadix`）は同じ関数を持ち、同じ結果を返す。** 例を足す・変えるときは、2 つの実装、両方のテスト、`docs/` の該当文書、README、図をそろえて直す。C# の名前は JS の先頭を大文字にしたもの（`div5` → `Div5`）。
-- 計算は BigInt（C# は `System.Numerics.BigInteger`）。幅を外れた入力は JavaScript で `RangeError`、C# で `ArgumentOutOfRangeException` にする。
+- **JavaScript（`examples/bits.mjs`）・Python（`examples/bits.py`）・C#（`csharp/BitRadix.cs`、`RadianN.Cheatsheat.BitRadix`）は同じ関数を持ち、同じ結果を返す。** 例を足す・変えるときは、3 言語の実装とテスト、`docs/` の該当文書、README、図をそろえて直す。C# の名前は JS の先頭を大文字にしたもの（`div5` → `Div5`）。
+- 計算は BigInt（C# は `System.Numerics.BigInteger`、Python は `int`）。幅を外れた入力は JavaScript で `RangeError`、C# で `ArgumentOutOfRangeException`、Python で `ValueError` にする。
 - **依存ライブラリを足さない。** JavaScript は標準の機能だけ、C# は C# 5 の構文だけで書く（Windows PowerShell 5.1 の `Add-Type` でテストするため）。
 - **出典は確かめた範囲だけを書く。** 公開されている実装、論文や特許の提案、ここで作った例を分けて書き、確かめていないことはそう書く。出典の該当箇所は `docs/sources/` に置く。
 - 3〜7 進との比較表の正本は `docs/radix.md`。兄弟パッケージ（trit-logic・quadit-logic・quint-logic・sext-logic・sept-logic）の `cheatsheat/` がこれを参照している。
+- Python 3.10 以上で、実行時は標準ライブラリのみ。関数名は snake_case とし、予約語には末尾に `_` を付ける。
 
 ## 検証
 
-変更したら、両方を実行する。
+変更したら、3 言語のテストを実行する。
 
 ```sh
 npm test
+python -m unittest discover -s tests
 powershell -NoProfile -File tests/Test-BitRadix.ps1
 ```
 
