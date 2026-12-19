@@ -668,7 +668,7 @@ function lampsFig() {
       return `<div style="display:grid;grid-template-columns:40px 102px 220px 96px;align-items:center;height:35px">
         ${mono(i + 1, 16, SUB)}${mono(bits, 20, INK, 600)}
         <div style="display:flex;gap:2px">${marks}</div>
-        <b style="text-align:right;color:${n > 2n ? amber : green};font-size:17px">${note}</b>
+        <b style="text-align:right;color:${next === null ? SUB : n > 2n ? amber : green};font-size:17px">${note}</b>
       </div>`;
     }).join('');
     return `<div style="width:458px">
