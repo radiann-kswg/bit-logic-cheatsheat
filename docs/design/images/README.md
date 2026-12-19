@@ -17,6 +17,9 @@ README と docs/ の各文書の図です。作図スクリプトで HTML を組
 | 7 | `docs.png` | BitDocs | 文書の読み方。README と一覧から cases/ の 4 文書、sources/ の 4 文書へたどる流れ、根拠の書き分け、確かめていないこと | `README.md`「出典と確かめた範囲」 |
 | 8 | `arith.png` | BitArith | 02〜05 をマスで。div7 で和を 8 ビットに収める手順と素朴な n + h のあふれ、mod7 の区間読み、times5 の幅、pixels の飽和と平均 | `README.md`「整数の乗除算」、`docs/cases/arithmetic.md` 02〜05 |
 | 9 | `checks.png` | BitChecks | 実装・照合・書き出しの流れ（JavaScript・C#・Python）と、例ごとの入力の幅・照合件数・全数か標本か（24 関数、例 12 の長方形 18,496 通り、入力検査 73 通り）。Python 版の照合範囲（10 は対象バイト 0・44・255） | `README.md`「テストと図」、`tests/`、`examples/bits.py` |
+| 10 | `lamps.png` | BitLamps | 6 灯で 3 灯を点ける 20 配置。数値順と最小切替順を並べ、次に点ける灯と消す灯を ＋・− で示す | `docs/cases/layout.md`「08 と 11」、`examples/lamps.mjs` |
+
+図 10 は 2026-12-19 にローカルで生成した。キャンバスには未反映。単独での再生成には `node docs/design/work/build.mjs bit BitLamps` を使う。
 
 書き出し: 2026-12-14。2026-12-15 に図 5・7・9 を範囲検索 `mortonRanges` の追加に合わせて書き出し直しました。図 5 の 3〜7 進の数は、兄弟リポジトリ（同じ `MultiValuedLogic/` の下の trit・quadit・quint・sext・sept-logic）の `cheatsheat/examples/radix.mjs` を作図時に実行して数えます。2026-12-17 に図 9 へ Python 版（`examples/bits.py`・`tests/test_bits.py`）を足しました。関数の数とテストの件数は、作図時に `examples/bits.py` を読み、`python -m unittest` を走らせて数えます。
 
@@ -25,13 +28,13 @@ README と docs/ の各文書の図です。作図スクリプトで HTML を組
 作図スクリプトは `docs/design/work/` にあります。Node.js 18 以上と Google Chrome、図 9 には Python 3.10 以上が要ります（Chrome の場所が既定と違うときは環境変数 `CHROME` で指定します）。
 
 ```sh
-node docs/design/work/build.mjs bit            # 9 枚すべて
+node docs/design/work/build.mjs bit            # 10 枚すべて
 node docs/design/work/build.mjs bit BitDivide  # 1 枚だけ
 ```
 
 | ファイル | 役割 |
 |---|---|
-| `work/bit.mjs` | 9 枚の図の定義。`examples/bits.mjs` を実行して値を作り、図の文を `assert` で確かめる |
+| `work/bit.mjs` | 10 枚の図の定義。`examples/bits.mjs` を実行して値を作り、図の文を `assert` で確かめる |
 | `work/lib.mjs` | 図の共通部品（書体、カード）。兄弟リポジトリと同じもの |
 | `work/build.mjs` | 高さを測り、PNG を 1.5 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/bit/` に書く（どちらも Git には入れない） |
 | `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` の 3 頁（id は bit-logic・bit-cases・bit-checks）に、図の枠を書き足す。頁の割り当ては先頭の PAGES |

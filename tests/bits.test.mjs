@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as bit from '../examples/bits.mjs';
+import { lampOrders } from '../examples/lamps.mjs';
 
 const binary = x => x.toString(2).padStart(8, '0');
 const weight = x => BigInt(binary(x).replaceAll('0', '').length);
@@ -101,6 +102,35 @@ test('10 全16ビット語 × 全区切り文字をバイト比較と照合', ()
     }
   }
   assert.equal((0x0100n - 0x0101n) & ~0x0100n & 0x8080n, 0x8080n);
+});
+
+test('08 + 11　6 灯の同じ集合を数値順と最小切替順で巡る', () => {
+  const all = Array.from({ length: 64 }, (_, i) => BigInt(i));
+  let codes = [''];
+  for (let i = 0; i < 6; i++) {
+    codes = [...codes.map(c => '0' + c), ...[...codes].reverse().map(c => '1' + c)];
+  }
+  for (let k = 0n; k <= 6n; k++) {
+    const { numeric, reflected } = lampOrders(k);
+    const expected = all.filter(x => weight(x) === k);
+    assert.deepEqual(numeric, expected);
+    assert.deepEqual(reflected, codes.map(s => BigInt('0b' + s)).filter(x => weight(x) === k));
+    assert.equal(new Set(reflected).size, expected.length);
+    assert.deepEqual(new Set(reflected), new Set(expected));
+    if (k === 0n || k === 6n) {
+      assert.equal(reflected.length, 1);
+      continue;
+    }
+    reflected.forEach((x, i) => assert.equal(weight(x ^ reflected[(i + 1) % reflected.length]), 2n));
+  }
+  const { numeric, reflected } = lampOrders(3n);
+  assert.equal(numeric.length, 20);
+  const flips = numeric.slice(1).map((x, i) => weight(x ^ numeric[i]));
+  assert.deepEqual([2n, 4n, 6n].map(d => flips.filter(n => n === d).length), [14, 4, 1]);
+  assert.deepEqual(numeric.slice(3, 5), [0b001110n, 0b010011n]);
+  assert.deepEqual(numeric.slice(9, 11), [0b011100n, 0b100011n]);
+  assert.deepEqual([reflected.at(-1), reflected[0]], [0b100011n, 0b000111n]);
+  for (const bad of [-1n, 7n, 3]) assert.throws(() => lampOrders(bad), RangeError);
 });
 
 test('11–13 Gray は反射表・閉路、Morton は座標、反転は文字列で照合', () => {

@@ -29,6 +29,14 @@ Gray の末尾は `w = 2` の例。格子番号は1階層の `b × b` 分割で 
 
 **二値との対照**　Frank Gray、[米国特許 US2632058A](https://patents.google.com/patent/US2632058A/en) の図2・2Aに続く反射生成例と図3の受信器の説明で、2桁の順序 `00, 01, 11, 10` と受信側の復号を確認した。特許は装置の開示である。[SymPy 1.14.0 の `bin_to_gray` と `gray_to_bin`](https://github.com/sympy/sympy/blob/sympy-1.14.0/sympy/combinatorics/graycode.py#L336-L381) は最上位を保存し、隣接ビットの XOR と累積 XOR を文字列で計算する。符号なし固定幅でまとめて符号化すれば `g = n XOR (n >> 1)`（ゼロ埋め論理右シフト）。この式をそのまま非二値の桁列には用いない。
 
+<a id="fixed-sum"></a>
+
+### 重みや桁和を固定する（2026-12-19 確認）
+
+- [MIT HAKMEM, item 175（Gosper）](https://www.plover.com/~mjd/misc/hbaker-archive/hakmem/hacks.html) は 1 の数が等しい、次に大きい整数を求める。[08](../cases/masks.md#case-08) の幅や末尾の扱いはこの教材の取り決め。
+- [Ruskey, Combinatorial Generation §5.3, p.127](https://page.math.tu-berlin.de/~felsner/SemWS17-18/Ruskey-Comb-Gen.pdf#page=149) の式 (5.4) と補題 5.2 は、反射二進 Gray 順を重みで絞ったときの 2 ビット交換を扱う。同書は右に桁を付ける。本例は上位桁を左に置くため、書籍の語を左右反転して読む。6 灯中 3 灯の端点と復帰は[教材の全数照合](../../tests/bits.test.mjs)でも確認した。
+- [Vajnovszki・Vernay, Restricted compositions and permutations, 命題 1(ii)・定理 1](https://v.vincent.u-bourgogne.fr/0ABS/0ART/bound_comp_rev2.pdf#page=5) は、桁ごとに上限を持つ列の反射順を合計の範囲で制限する。下限と上限を同じ合計にすると、1 桁だけ変わる場合は除かれ、2 桁が +1 と −1 になる。[3〜7 進の例](../radix.md#fixed-sum)では各桁の上限と合計をともに b−1 とした。末尾と先頭を結ぶ辺は連続対に含めない。
+
 ## M　Morton 型の桁交互配置
 
 **桁配置の原典**　Josef Dick、[原論文 v4 §2.3、PDF 10頁、命題4の直後](https://arxiv.org/pdf/1007.0842v4#page=10) と [訂正稿 v5 §3、6頁、式 (6) 直前](https://arxiv.org/pdf/1007.0842v5#page=6) に非負整数の桁を交互に入れる写像 `E_d` がある。訂正稿の式は紙面でも確認した。これは準モンテカルロ法での Walsh 周波数の添字の写像である。以下では `d = 2`、出力1個とし、有限桁を座標に読み替える。桁の配置だけなら合成数の4や6でも成立する。有限体を用いる点集合の構成や積分誤差の評価には立ち入らない。

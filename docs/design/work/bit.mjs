@@ -1,4 +1,4 @@
-// README と docs/ の図（9 枚）。node docs/design/work/build.mjs bit で書き出す。
+// README と docs/ の図（10 枚）。node docs/design/work/build.mjs bit で書き出す。
 // 図に書く値と例は examples/bits.mjs を実行して作り、言い切る文は assert で確かめる
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import * as bit from '../../../examples/bits.mjs';
+import { lampOrders } from '../../../examples/lamps.mjs';
 // 3〜7 進の範囲検索は兄弟リポジトリ（同じ MultiValuedLogic/ の下）の cheatsheat を実行して数える
 const SIBS = await Promise.all(['trit', 'quadit', 'quint', 'sext', 'sept'].map(n => import(new URL(`../../../../${n}-logic/cheatsheat/examples/radix.mjs`, import.meta.url))));
 import { SANS, MONO, INK, SUB, PANEL, RULE, serifH, note, small, col, row, card, page as libPage } from './lib.mjs';
@@ -638,7 +639,58 @@ ${stage('書き出し', box('build.mjs bit', '図を PNG とキャンバスへ�
   });
 }
 
+// 08 + 11。同じ 20 配置で、次の行へ移るときに切り替える灯を比較する。
+function lampsFig() {
+  const { numeric, reflected } = lampOrders(3n);
+  const all = Array.from({ length: 64 }, (_, i) => BigInt(i));
+  const expected = all.filter(n => bin(n, 6).split('1').length === 4);
+  assert.equal(expected.length, 20);
+  assert.deepEqual(numeric, expected);
+  assert.deepEqual([...reflected].sort((a, b) => Number(a - b)), expected);
+  const flips = seq => seq.slice(1).map((v, i) => bit.pop(seq[i] ^ v));
+  const counts = [2n, 4n, 6n].map(d => flips(numeric).filter(n => n === d).length);
+  assert.deepEqual(counts, [14, 4, 1]);
+  assert.deepEqual(flips([...reflected, reflected[0]]), Array(20).fill(2n));
+  const blue = '#18548a', green = '#116652', amber = '#984213';
+  function column(title, seq, wrap, summary) {
+    const rows = seq.map((v, i) => {
+      const next = seq[i + 1] ?? (wrap ? seq[0] : null);
+      const bits = bin(v, 6);
+      const n = next === null ? 0n : bit.pop(v ^ next);
+      const marks = [...bits].map((digit, j) => {
+        const on = digit === '1';
+        const change = next !== null && bin(next, 6)[j] !== digit;
+        const color = change ? (on ? amber : green) : SUB;
+        const fill = change ? (on ? '#fce4d5' : '#d9efe6') : '#f1f3f5';
+        return cellBox(change ? (on ? '−' : '+') : (on ? '●' : '○'), fill, color, 34, 30, 20);
+      }).join('');
+      const note = next === null ? '停止' : (i === seq.length - 1 ? '先頭へ ' : '') + n + ' 灯';
+      return `<div style="display:grid;grid-template-columns:40px 102px 220px 96px;align-items:center;height:35px">
+        ${mono(i + 1, 16, SUB)}${mono(bits, 20, INK, 600)}
+        <div style="display:flex;gap:2px">${marks}</div>
+        <b style="text-align:right;color:${n > 2n ? amber : green};font-size:17px">${note}</b>
+      </div>`;
+    }).join('');
+    return `<div style="width:458px">
+      <div style="font-size:22px;color:${wrap ? green : blue};font-weight:700">${title}</div>
+      <div style="margin:8px 0 14px;font-size:17px">${summary}</div>
+      <div style="display:grid;grid-template-columns:40px 102px 220px 96px;border-block:1px solid ${RULE};padding:8px 0;margin-bottom:5px;color:${SUB}">
+        <span>順</span><span>配置</span><span>次の配置への操作</span><span style="text-align:right">切替数</span>
+      </div>${rows}</div>`;
+  }
+  return page({
+    title: '6 灯のうち 3 灯を点ける　同じ 20 配置を二つの順で比べる',
+    sub: '左端が上位ビット。各行の配置から次の配置へ、＋ は点ける、− は消す。● は点灯のまま、○ は消灯のまま。',
+    body: `<div style="display:flex;justify-content:space-between">
+      ${column('08　数値順', numeric, false, `19 回の移動　2 灯 × ${counts[0]}　4 灯 × ${counts[1]}　6 灯 × ${counts[2]}`)}
+      ${column('11　反射 Gray 順から 3 灯だけを残す', reflected, true, '先頭への復帰を含む 20 回とも 2 灯を切り替える')}
+    </div>`,
+    foot: '点灯数を保って別の配置に移るには、少なくとも 1 灯を消し、1 灯を点ける。左右の列はそれぞれ上から下へ読む。',
+  });
+}
+
 export const figures = {
+  BitLamps: { title: '6 灯のうち 3 灯を点ける', png: 'lamps.png', get html() { return lampsFig(); } },
   BitDivide: { title: '4 ビットを 5 で割る　商と余り', png: 'divide.png', get html() { return divideFig(); } },
   BitMap: { title: 'ビット演算の 6 系統 18 例', png: 'map.png', get html() { return mapFig(); } },
   BitRadix: { title: '十進の 5 で割る、2〜7 進', png: 'radix.png', get html() { return radixFig(); } },

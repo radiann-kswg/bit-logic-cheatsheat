@@ -42,6 +42,35 @@ namespace RadianN.Cheatsheat
 
         static BigInteger Weight(BigInteger x) { return Binary(x).Count(c => c == '1'); }
 
+        static void CheckLamps()
+        {
+            for (int k = 0; k <= 6; k++)
+            {
+                var orders = Bits.LampOrders(k);
+                var expected = Enumerable.Range(0, 64).Select(x => new BigInteger(x)).Where(x => Weight(x) == k).ToArray();
+                Truth(orders[0].SequenceEqual(expected), "lamp numeric");
+                Truth(orders[1].SequenceEqual(expected.OrderBy(Bits.Ungray)), "lamp reflected");
+                if (k == 0 || k == 6)
+                {
+                    Equal(orders[1].Length, 1, "singleton");
+                    continue;
+                }
+                var path = orders[1];
+                for (int i = 0; i < path.Length; i++)
+                    Equal(Weight(path[i] ^ path[(i + 1) % path.Length]), 2, "exchange");
+            }
+            var lamps = Bits.LampOrders(3);
+            var flips = lamps[0].Skip(1).Select((x, i) => Weight(x ^ lamps[0][i])).ToArray();
+            Equal(flips.Count(d => d == 2), 14, "two flips");
+            Equal(flips.Count(d => d == 4), 4, "four flips");
+            Equal(flips.Count(d => d == 6), 1, "six flips");
+            Equal(lamps[1].Length, 20, "lamp count");
+            Equal(lamps[1].Last(), 35, "return from");
+            Equal(lamps[1].First(), 7, "return to");
+            Throws(() => Bits.LampOrders(-1), "negative weight");
+            Throws(() => Bits.LampOrders(7), "too many lamps");
+        }
+
         static void CheckRectangle(SplitResult[] points, BigInteger x0, BigInteger y0, BigInteger x1, BigInteger y1)
         {
             var hits = points.Select(p => x0 <= p.X && p.X <= x1 && y0 <= p.Y && p.Y <= y1).ToArray();
@@ -135,6 +164,7 @@ namespace RadianN.Cheatsheat
                     Truth(Bits.HasByte(word, c) == (c == low || c == high), "HasByte(" + word + ", " + c + ")");
             }
             // 11–13
+            CheckLamps();
             List<string> codes = new List<string> { "" };
             for (int i = 0; i < 8; i++)
             {

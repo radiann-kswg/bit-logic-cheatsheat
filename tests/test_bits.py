@@ -3,6 +3,7 @@ import unittest
 from itertools import product
 
 from examples import bits as bit
+from examples.lamps import lamp_orders
 
 
 class BitTests(unittest.TestCase):
@@ -20,7 +21,28 @@ class BitTests(unittest.TestCase):
             for cin in (0, 1):
                 self.assertEqual(bit.add(a, b, cin), a+b+cin)
 
+    def check_lamps(self):
+        for k in range(7):
+            numeric, reflected = lamp_orders(k)
+            expected = [x for x in range(64) if x.bit_count() == k]
+            self.assertEqual(numeric, expected)
+            self.assertEqual(sorted(reflected), expected)
+            self.assertEqual(reflected, sorted(expected, key=bit.ungray))
+            if k in (0, 6):
+                self.assertEqual(len(reflected), 1)
+                continue
+            for x, y in zip(reflected, reflected[1:] + reflected[:1]):
+                self.assertEqual((x ^ y).bit_count(), 2)
+        numeric, reflected = lamp_orders(3)
+        flips = [(x ^ y).bit_count() for x, y in zip(numeric, numeric[1:])]
+        self.assertEqual([flips.count(d) for d in (2, 4, 6)], [14, 4, 1])
+        self.assertEqual((len(reflected), reflected[-1], reflected[0]), (20, 35, 7))
+        for bad in (-1, 7, True, "3"):
+            with self.assertRaises((ValueError, TypeError)):
+                lamp_orders(bad)
+
     def test_bits(self):
+        self.check_lamps()
         for x in range(256):
             positions = [i for i in range(8) if x >> i & 1]
             first = 1 << positions[0] if positions else 0

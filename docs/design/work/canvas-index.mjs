@@ -14,7 +14,7 @@ const index = JSON.parse(readFileSync(src, 'utf8'));
 // 頁ごとに 1 段で並べる。枠の名前は bit.mjs の figures のキー
 const PAGES = [
   { id: 'bit-logic', name: 'README の図', boards: ['BitDivide', 'BitMap', 'BitRadix', 'BitDocs'] },
-  { id: 'bit-cases', name: '18 例の図', boards: ['BitArith', 'BitMasks', 'BitLayout', 'BitCircuits'] },
+  { id: 'bit-cases', name: '18 例の図', boards: ['BitArith', 'BitMasks', 'BitLayout', 'BitCircuits', 'BitLamps'] },
   { id: 'bit-checks', name: '確かめ方', boards: ['BitChecks'] },
 ];
 const W = 1128, GAP_X = 80;

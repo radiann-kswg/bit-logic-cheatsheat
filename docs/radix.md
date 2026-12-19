@@ -22,6 +22,25 @@
 - デモの `index` は b 記号の出現位置を持ち、木を使わない。`trie` は [TrieST の Node と keysWithPrefix](https://github.com/kevin-wayne/algs4/blob/master/src/main/java/edu/princeton/cs/algs4/TrieST.java#L47-L162) を参考に、最大 b 分岐で接頭辞の出現数を記録する。どちらも媒体は二値。圧縮 wavelet tree との比較は [Ferragina ほか §3](sources/sets.md) を参照。
 - 先読みは通常桁の2項和と1ビットのキャリーが対象。論理シミュレーションで比較した。上表の「案」には三値・四値回路の検討が含まれる。5〜7値の物理信号を使う先読み加算器の実測と、各基数で同じ定数除算を採用した製品は未確認。
 
+<a id="fixed-sum"></a>
+
+## 同じ量を別の場所に移す　3 灯固定から桁和固定へ
+
+[二進の 6 灯](cases/layout.md#fixed-weight)では 1 灯を消して別の 1 灯を点ける。3〜7 進では 3 か所に強さを配り、1 単位だけ移す。どちらも反射 Gray 順の全語から、整数の桁和が等しい語だけを残す。異なる 2 桁の差が +1 と −1 になるので、隣り合う語の L1 距離は 2。**両端をつないでも同じ距離になるのは、表の中では二進だけ**。
+
+| 基数・教材 | 全語 | 桁和 | 残る語 | 先頭から末尾までの移動 | 末尾 → 先頭 | 折返しの L1 |
+|---|---:|---:|---:|---:|---|---:|
+| [2](cases/layout.md#fixed-weight) | 64 | 3 | 20 | 19 | `100011 → 000111` | 2 |
+| [3](https://github.com/radiann-kswg/trit-logic/blob/main/cheatsheat/README.md#fixed-sum) | 27 | 2 | 6 | 5 | `200 → 002` | 4 |
+| [4](https://github.com/radiann-kswg/quadit-logic/blob/main/cheatsheat/README.md#fixed-sum) | 64 | 3 | 10 | 9 | `300 → 003` | 6 |
+| [5](https://github.com/radiann-kswg/quint-logic/blob/main/cheatsheat/README.md#fixed-sum) | 125 | 4 | 15 | 14 | `400 → 004` | 8 |
+| [6](https://github.com/radiann-kswg/sext-logic/blob/main/cheatsheat/README.md#fixed-sum) | 216 | 5 | 21 | 20 | `500 → 005` | 10 |
+| [7](https://github.com/radiann-kswg/sept-logic/blob/main/cheatsheat/README.md#fixed-sum) | 343 | 6 | 28 | 27 | `600 → 006` | 12 |
+
+3 桁では左の桁を 0、1、…、b−1 と増やすと、残り 2 桁への配分は b、b−1、…、1 通り。合計は b(b+1)/2 通りになる。先頭と末尾は b−1 単位離れているため、この順は末尾で止める。別の並べ方による周回の可否は扱わない。
+
+二進は `node examples/demo.mjs`、3〜7 進は各リポジトリで `node cheatsheat/examples/demo.mjs` を実行する。[出典と適用範囲](sources/codes.md#fixed-sum)
+
 <a id="morton-range"></a>
 
 ## Morton 順で地図の 4 マスを探す

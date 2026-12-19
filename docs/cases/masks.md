@@ -38,6 +38,8 @@ c は2の累乗。x=0 は除算前に、r≥256 は切り詰める前に除き�
 
 [Anderson, Compute the lexicographically next bit permutation](https://graphics.stanford.edu/~seander/bithacks.html#NextBitPermutation) の除算を使う代案を参照。ここでは繰り上げ前後の XOR から下位の列を再構成した。同じ形の式は Warren『Hacker's Delight』第2版 §2-1 の snoob として知られるが、書籍の本文はこの調査では確認していない。この式を使う製品は未確認。探索語は `snoob next bit permutation implementation`。
 
+[6 灯中 3 灯を点ける例](layout.md#fixed-weight)では、同じ 20 配置を `next` の数値順と、反射 Gray 符号から選んだ順で比較する。
+
 <a id="case-09"></a>
 
 ## 09　小計をワード内でまとめる `pop`

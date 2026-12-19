@@ -118,6 +118,8 @@ assert bits.morton_ranges(1, 1, 2, 2) == [(3, 3), (6, 6), (9, 9), (12, 12)]
 
 [長方形の範囲検索](docs/cases/layout.md#case-12) では、x と y がともに 1〜2 の 4 マスを選ぶと、3〜12 の 10 個のうち 6 個が範囲外です。残る番号は 3、6、9、12 です。[Tropf・Herzog の図9](docs/sources/tropf-herzog.md) も同じ関数で確かめられます。
 
+[6 灯のうち 3 灯を点ける 20 配置](docs/cases/layout.md#fixed-weight)で、08 の数値順と 11 の反射 Gray 順から選ぶ方法を比べます。数値順では一度に 6 灯が切り替わるところがあります。最小切替順なら、先頭へ戻るときも 2 灯です。[3〜7 進で桁和を保つ例](docs/radix.md#fixed-sum)もあります。
+
 詳しくは [docs/cases/layout.md](docs/cases/layout.md)。出典は [Gray の特許・SymPy・libmorton・Clang の BMI2](docs/sources/codes.md)。
 
 </details>

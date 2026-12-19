@@ -119,6 +119,22 @@ namespace RadianN.Cheatsheat
             return ((z - 0x0101) & ~z & 0x8080) != 0;
         }
 
+        // 6 灯のデモ。数値順と反射順の 2 列を、先頭を再掲せずに返す。
+        internal static BigInteger[][] LampOrders(BigInteger weight)
+        {
+            if (weight < 0 || weight > 6) throw new ArgumentOutOfRangeException("weight");
+            var numeric = new List<BigInteger>();
+            var reflected = new List<BigInteger>();
+            for (BigInteger? x = (BigInteger.One << (int)weight) - 1; x.HasValue && x.Value < 64; x = Next(x.Value))
+                numeric.Add(x.Value);
+            for (BigInteger i = 0; i < 64; i++)
+            {
+                var word = Gray(i);
+                if (Pop(word) == weight) reflected.Add(word);
+            }
+            return new[] { numeric.ToArray(), reflected.ToArray() };
+        }
+
         public static BigInteger Gray(BigInteger x)
         {
             return Unsigned(x, "x") ^ (x >> 1);

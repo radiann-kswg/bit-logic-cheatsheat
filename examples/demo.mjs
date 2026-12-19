@@ -1,4 +1,5 @@
 import * as bit from './bits.mjs';
+import { lampOrders } from './lamps.mjs';
 
 const ink = (color, text) => process.stdout.isTTY && !process.env.NO_COLOR ? `\x1b[${color}m${text}\x1b[0m` : text;
 console.log('01  左が商、右の 6 ビット L を 5 倍した積の左が余り');
@@ -22,6 +23,15 @@ console.log('08  次の組合せ', bit.next(7n));
 console.log('09  1の個数', bit.pop(0xb4n));
 console.log('10  区切り', bit.hasByte(0x412cn, 0x2cn));
 console.log('11  Gray と復号', bit.gray(7n), bit.ungray(4n));
+const { numeric, reflected } = lampOrders(3n);
+const lights = x => x.toString(2).padStart(6, '0');
+const changes = words => words.slice(1).map((x, i) => bit.pop(x ^ words[i]));
+console.log('08 + 11　6 灯中 3 灯を点灯');
+console.log('    数値順', numeric.map(lights).join(' → '), 'で停止');
+console.log('    切替数', changes(numeric).join(' '));
+const cycle = [...reflected, reflected[0]];
+console.log('    最小切替順', cycle.map(lights).join(' → '), 'へ復帰');
+console.log('    切替数', changes(cycle).join(' '));
 console.log('12  Morton と復元', bit.morton(3n, 2n), bit.split(13n));
 const ranges = bit.mortonRanges(1n, 1n, 2n, 2n);
 const span = ranges.at(-1)[1] - ranges[0][0] + 1n;
